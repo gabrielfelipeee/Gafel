@@ -1,6 +1,6 @@
 import { createEnumParser } from '@shared/query/parsers/create-enum.parser';
 import { createStringParser } from '@shared/query/parsers/create-string.parser';
-import { CategoryType } from '../enums/category-type.enum';
+import { CategoryType } from '../../../shared/enums/category-type.enum';
 import { CategoryListFilters } from '../interfaces/category-list-filters.interface';
 import { createQueryParser } from '@shared/query/parsers/create-query.parser';
 

@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment.development';
-import { iPagedResponse } from '@shared/interfaces/paged-response.interface';
+import { PagedResponse } from '@shared/interfaces/paged-response.interface';
 import { BankAccount } from '../interfaces/bank-account.interface';
 import { iCreateOrEditBankAccountRequest } from '../interfaces/create-or-edit-bank-account-request.interface';
 
@@ -26,12 +26,12 @@ export class BankAccountApi {
     offset = 0,
     limit = 10,
     bankAccountName: string | null = null,
-  ): Observable<iPagedResponse<BankAccount>> {
+  ): Observable<PagedResponse<BankAccount>> {
     let params = new HttpParams().set('offset', offset).set('limit', limit);
 
     if (bankAccountName) params = params.set('bankAccountName', bankAccountName);
 
-    return this.http.get<iPagedResponse<BankAccount>>(this.baseUrl, { params });
+    return this.http.get<PagedResponse<BankAccount>>(this.baseUrl, { params });
   }
 
   getById(id: string): Observable<BankAccount> {

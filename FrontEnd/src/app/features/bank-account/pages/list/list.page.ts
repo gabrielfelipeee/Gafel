@@ -29,7 +29,7 @@ import {
 import { iBankAccountListFilters } from '@features/bank-account/interfaces/bank-account-list-filters.interface';
 import { BankAccount } from '@features/bank-account/interfaces/bank-account.interface';
 import { BankAccountApi } from '@features/bank-account/apis/bank-account.api';
-import { iItemActionEvent } from '@shared/interfaces/item-action-event.interface';
+import { ItemActionEvent } from '@shared/interfaces/item-action-event.interface';
 import { ConfirmationModalService } from '@shared/services/confirmation-modal.service';
 import { ToastService } from '@shared/services/toast.service';
 import { iErrorResponse } from '@shared/interfaces/error-response.interface';
@@ -150,7 +150,7 @@ export class ListPage implements OnInit {
     this.viewMode.set(mode);
   }
 
-  async handleBankAccountAction(event: iItemActionEvent<BankAccountAction, BankAccount>) {
+  async handleBankAccountAction(event: ItemActionEvent<BankAccountAction, BankAccount>) {
     switch (event.action) {
       case 'edit':
         this.onCreateOrEditBankAccount(event.item);

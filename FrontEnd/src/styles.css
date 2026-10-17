@@ -251,7 +251,7 @@
     justify-content: center;
 
     border-radius: 12px;
-    
+
     transition:
       background-color 0.3s ease,
       border-color 0.3s ease,
@@ -274,11 +274,34 @@
     pointer-events: none;
   }
 
-
   /* TOAST */
   .toast-custom {
     background: var(--toast-bg) !important;
     color: var(--toast-text) !important;
     border: 1px solid var(--toast-border) !important;
+  }
+}
+
+@layer components {
+  .app-disabled {
+    @apply pointer-events-none opacity-50;
+  }
+
+  .app-card-grid {
+    @apply grid list-none grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3;
+  }
+
+  .app-card {
+    @apply relative flex h-full flex-col overflow-hidden rounded-xl border border-transparent bg-base-200;
+    @apply transition-colors duration-200 hover:border-base-content/10;
+  }
+
+  .app-card-body {
+    @apply flex flex-1 flex-col p-5;
+  }
+
+  .app-card-footer {
+    @apply mt-auto flex items-center justify-between gap-2;
+    @apply border-t border-base-content/10 bg-base-300/30 px-4 py-3;
   }
 }

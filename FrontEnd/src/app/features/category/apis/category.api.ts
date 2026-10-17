@@ -3,9 +3,9 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment.development';
 import { CreateOrEditCategoryRequest } from '../interfaces/create-or-edit-category-request.interface';
-import { Category } from '../interfaces/category.interface';
-import { iPagedResponse } from '@shared/interfaces/paged-response.interface';
-import { CategoryType } from '../enums/category-type.enum';
+import { Category } from '../../../shared/interfaces/category.interface';
+import { PagedResponse } from '@shared/interfaces/paged-response.interface';
+import { CategoryType } from '../../../shared/enums/category-type.enum';
 
 @Injectable({
   providedIn: 'root',
@@ -28,13 +28,13 @@ export class CategoryApi {
     limit = 10,
     type: CategoryType | null = null,
     categoryName: string | null = null,
-  ): Observable<iPagedResponse<Category>> {
+  ): Observable<PagedResponse<Category>> {
     let params = new HttpParams().set('offset', offset).set('limit', limit);
 
     if (type !== null && type !== undefined) params = params.set('type', type);
     if (categoryName) params = params.set('categoryName', categoryName);
 
-    return this.http.get<iPagedResponse<Category>>(this.baseUrl, { params });
+    return this.http.get<PagedResponse<Category>>(this.baseUrl, { params });
   }
 
   getById(id: string): Observable<Category> {

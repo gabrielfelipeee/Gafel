@@ -1,4 +1,4 @@
-export interface iPagedResponse<T> {
+export interface PagedResponse<T> {
   items: T[];
   offset: number;
   limit: number;

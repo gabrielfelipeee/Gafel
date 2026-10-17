@@ -9,22 +9,22 @@ export enum BankAccountType {
 
 export const BankAccountTypeInfo: EnumInfo<BankAccountType> = {
   [BankAccountType.Wallet]: {
-    label: 'carteira',
+    label: 'Carteira',
     icon: 'heroBanknotes',
     emoji: 'money',
   },
   [BankAccountType.CheckingAccount]: {
-    label: 'conta corrente',
+    label: 'Conta corrente',
     icon: 'heroBuildingLibrary',
     emoji: 'bank',
   },
   [BankAccountType.SavingsAccount]: {
-    label: 'conta poupança',
+    label: 'Conta poupança',
     icon: 'heroBanknotes',
     emoji: 'pig',
   },
   [BankAccountType.DigitalAccount]: {
-    label: 'conta digital',
+    label: 'Conta digital',
     icon: 'heroDevicePhoneMobile',
     emoji: 'phone',
   },

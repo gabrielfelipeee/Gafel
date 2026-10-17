@@ -1,0 +1,95 @@
+<ul class="app-card-grid" [class.app-disabled]="isLoading()">
+  @for (transaction of transactions(); track transaction.id) { @let bankAccount =
+  transaction.bankAccount; @let category = transaction.category;
+
+  <li class="app-card">
+    <div
+      class="absolute inset-x-0 top-0 h-0.5 bg-linear-to-r from-transparent to-transparent"
+      [ngClass]="category.type === CategoryType.Income ? 'via-success' : 'via-error'"
+    ></div>
+
+    <div class="app-card-body">
+      <div class="flex items-center gap-2 mb-3">
+        <app-emoji [name]="category.icon" class="icon-container bg-base-300/40" />
+
+        <div class="flex flex-col gap-0.5">
+          <span> {{ category.name }} </span>
+
+          <span
+            class="text-xs"
+            [class.text-success]="category.type === CategoryType.Income"
+            [class.text-error]="category.type === CategoryType.Expense"
+          >
+            {{ category.type === CategoryType.Income ? 'Receita' : 'Despesa' }}
+          </span>
+        </div>
+      </div>
+
+      <span
+        class="text-3xl font-bold"
+        [class.text-success]="category.type === CategoryType.Income"
+        [class.text-error]="category.type === CategoryType.Expense"
+      >
+        {{ category.type === CategoryType.Expense ? '-' : '' }}{{ transaction.amount | currency}}
+      </span>
+
+      <span class="divider"></span>
+
+      <div class="grid grid-cols-2">
+        <div class="flex flex-col items-start gap-2">
+          <span class="text-xs"> Conta bancária </span>
+
+          <div class="flex items-center gap-2">
+            <app-emoji
+              [name]="BankAccountTypeInfo[bankAccount.type].emoji!"
+              class="icon-container bg-base-300/40 shrink-0"
+            />
+
+            <div class="flex flex-col gap-0.5">
+              <span> {{ bankAccount.name }} </span>
+              <span class="text-xs text-base-300">
+                {{ BankAccountTypeInfo[bankAccount.type].label }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-end gap-2">
+          <span class="text-xs"> Data </span>
+          <span class="text-sm"> {{ transaction.date | date: 'dd/MM/yyyy' }} </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="app-card-footer">
+      <button
+        class="badge badge-soft py-3.5 px-3 cursor-pointer rounded-full border border-transparent text-xs font-semibold"
+        [ngClass]="transaction.isSettled ? 'badge-success hover:border-success/50' : 'badge-warning hover:border-warning/50'"
+        (click)="onToggleSettled(transaction)"
+      >
+        @if (transaction.isSettled) {
+        <ng-icon name="heroCheck" size="16" />
+        } @else {
+        <ng-icon name="heroClock" size="16" />
+        }
+
+        <span class="truncate">
+          @if (category.type === CategoryType.Income) { {{ transaction.isSettled ? 'Recebido' : 'A
+          receber' }} } @else { {{ transaction.isSettled ? 'Pago' : 'A pagar' }} }
+        </span>
+      </button>
+
+      <div class="flex items-center gap-1">
+        @for (action of actions(); track $index) {
+        <app-icon-button
+          [icon]="action.icon"
+          [iconSize]="18"
+          [variant]="action.variant"
+          (click)="onAction(action, transaction)"
+        />
+        }
+      </div>
+    </div>
+  </li>
+  }
+</ul>

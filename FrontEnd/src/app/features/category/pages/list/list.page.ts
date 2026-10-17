@@ -17,7 +17,7 @@ import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
 import { CategoryApi } from '@features/category/apis/category.api';
-import { Category } from '@features/category/interfaces/category.interface';
+import { Category } from '@shared/interfaces/category.interface';
 import { CategoryListFilters } from '@features/category/interfaces/category-list-filters.interface';
 import { iItemActionData } from '@shared/interfaces/item-action-data.interface';
 import {
@@ -26,11 +26,11 @@ import {
 } from '@features/category/parsers/category-list-query.parser';
 import { createListResource } from '@shared/query/create-list-resource';
 import { CustomRadioGroupComponent } from '@shared/components/custom-radio-group/custom-radio-group.component';
-import { CategoryType } from '@features/category/enums/category-type.enum';
+import { CategoryType } from '@shared/enums/category-type.enum';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { EmptyListComponent } from '@shared/components/empty-list/empty-list.component';
 import { ConfirmationModalService } from '@shared/services/confirmation-modal.service';
-import { iItemActionEvent } from '@shared/interfaces/item-action-event.interface';
+import { ItemActionEvent } from '@shared/interfaces/item-action-event.interface';
 import { ToastService } from '@shared/services/toast.service';
 import { iErrorResponse } from '@shared/interfaces/error-response.interface';
 import { RefreshService } from '@shared/services/refresh.service';
@@ -176,7 +176,7 @@ export class CategoryListPage implements OnInit {
     this.viewMode.set(mode);
   }
 
-  async handleCategoryAction(event: iItemActionEvent<CategoryAction, Category>) {
+  async handleCategoryAction(event: ItemActionEvent<CategoryAction, Category>) {
     switch (event.action) {
       case 'edit':
         this.onCreateOrEditCategory(event.item);

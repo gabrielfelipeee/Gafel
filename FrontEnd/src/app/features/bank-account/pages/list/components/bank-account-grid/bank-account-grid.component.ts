@@ -1,13 +1,10 @@
 import { CurrencyPipe, NgClass } from '@angular/common';
 import { Component, input, output } from '@angular/core';
 import { ItemActionsComponent } from '@shared/components/item-actions/item-actions.component';
-import { iItemActionEvent } from '@shared/interfaces/item-action-event.interface';
+import { ItemActionEvent } from '@shared/interfaces/item-action-event.interface';
 import { iItemActionData } from '@shared/interfaces/item-action-data.interface';
 import { BankAccount } from '@features/bank-account/interfaces/bank-account.interface';
-import {
-  BankAccountType,
-  BankAccountTypeInfo,
-} from '@features/bank-account/enums/bank-account-type.enum';
+import { BankAccountType, BankAccountTypeInfo } from '@shared/enums/bank-account-type.enum';
 import { BankAccountAction } from '@features/bank-account/types/bank-account-action.type';
 import { EmojiComponent } from '@shared/components/emoji/emoji.component';
 
@@ -24,9 +21,9 @@ export class BankAccountGridComponent {
   readonly isLoading = input.required<boolean>();
 
   readonly actions = input.required<iItemActionData<BankAccountAction>[]>();
-  readonly action = output<iItemActionEvent<BankAccountAction, BankAccount>>();
+  readonly action = output<ItemActionEvent<BankAccountAction, BankAccount>>();
 
-  onAction(event: iItemActionEvent<BankAccountAction, BankAccount>) {
+  onAction(event: ItemActionEvent<BankAccountAction, BankAccount>) {
     this.action.emit(event);
   }
 }

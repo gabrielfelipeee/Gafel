@@ -1,4 +1,4 @@
-import { CategoryType } from '../enums/category-type.enum';
+import { CategoryType } from '../../../shared/enums/category-type.enum';
 
 export interface CategoryListFilters {
   type?: CategoryType;

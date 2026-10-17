@@ -1,4 +1,4 @@
-export interface iItemActionEvent<TAction, TItem> {
+export interface ItemActionEvent<TAction, TItem> {
   action: TAction;
   item: TItem;
 }

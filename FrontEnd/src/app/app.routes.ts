@@ -28,6 +28,11 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/bank-account/bank-account.routes').then(m => m.BANK_ACCOUNT_ROUTES),
       },
+      {
+        path: '',
+        loadChildren: () =>
+          import('./features/transaction/transaction.routes').then(m => m.TRANSACTION_ROUTES),
+      },
     ],
   },
 ];

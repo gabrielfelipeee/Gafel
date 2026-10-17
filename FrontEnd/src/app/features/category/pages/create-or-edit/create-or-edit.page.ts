@@ -5,7 +5,7 @@ import { FormGroup, NonNullableFormBuilder, ReactiveFormsModule, Validators } fr
 import { provideIcons } from '@ng-icons/core';
 import { heroArrowLeft, heroArrowPath, heroHashtag } from '@ng-icons/heroicons/outline';
 import { ModalComponent } from '@shared/components/modal/modal.component';
-import { CategoryType } from '@features/category/enums/category-type.enum';
+import { CategoryType } from '@shared/enums/category-type.enum';
 import { CreateOrEditCategoryForm } from '@features/category/interfaces/create-or-edit-category-form.interface';
 import { CustomInputComponent } from '@shared/components/custom-input/custom-input.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
@@ -17,7 +17,7 @@ import { mapApiErrorsToForm } from '@shared/utils/map-api-errors-to-form.utils';
 import { CustomRadioGroupComponent } from '@shared/components/custom-radio-group/custom-radio-group.component';
 import { RefreshService } from '@shared/services/refresh.service';
 import { REFRESH_KEYS } from '@shared/constants/refresh-keys.constant';
-import { Category } from '@features/category/interfaces/category.interface';
+import { Category } from '@shared/interfaces/category.interface';
 import { CreateOrEditCategoryRequest } from '@features/category/interfaces/create-or-edit-category-request.interface';
 import { FormValidationService } from '@shared/services/form-validation.service';
 import { ApiErrorHandlerService } from '@shared/services/api-error-handler.service';

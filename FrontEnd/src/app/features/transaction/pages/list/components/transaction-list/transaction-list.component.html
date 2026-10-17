@@ -1,0 +1,135 @@
+<table class="table">
+  <colgroup>
+    <col class="w-14" />
+    <col class="w-30 xl:w-40" />
+    <col />
+    <col />
+    <col class="w-36 xl:w-48" />
+    <col class="w-36 xl:w-48" />
+    <col class="w-26 xl:w-32" />
+  </colgroup>
+
+  <thead>
+    <tr>
+      <th>
+        <input
+          type="checkbox"
+          class="checkbox checkbox-sm transition-all duration-200 ease-out"
+          [checked]="selectedTransactionIds().size === transactions().length"
+          (change)="onAllSelectionChange($event)"
+        />
+      </th>
+      <th>Data</th>
+      <th>Conta</th>
+      <th>Categoria</th>
+      <th>Status</th>
+      <th>Valor</th>
+      <th>Ações</th>
+    </tr>
+  </thead>
+
+  <tbody [ngClass]="{ 'opacity-50 pointer-events-none': isLoading() }">
+    @for (transaction of transactions(); track transaction.id) { @let isTransactionSelected =
+    selectedTransactionIds().has(transaction.id); @let bankAccount = transaction.bankAccount; @let
+    category = transaction.category;
+
+    <tr class="group" [class.selected]="isTransactionSelected">
+      <td>
+        <input
+          type="checkbox"
+          class="checkbox checkbox-sm group-hover:opacity-100 transition-opacity duration-200"
+          [class.opacity-0]="!isTransactionSelected && selectedTransactionIds().size === 0"
+          [class.opacity-100]="isTransactionSelected || selectedTransactionIds().size > 0"
+          [checked]="isTransactionSelected"
+          (change)="onSelectionChange(transaction, $event)"
+        />
+      </td>
+
+      <td>{{transaction.date | date: 'dd/MM/yyyy'}}</td>
+
+      <td>
+        <div class="flex items-center gap-2">
+          <app-emoji
+            [name]="BankAccountTypeInfo[bankAccount.type].emoji!"
+            class="icon-container bg-base-300/40 shrink-0"
+          />
+
+          <div class="flex flex-col gap-0.5">
+            <span> {{ bankAccount.name }} </span>
+            <span class="text-xs text-base-300">
+              {{ BankAccountTypeInfo[bankAccount.type].label }}
+            </span>
+          </div>
+        </div>
+      </td>
+
+      <td>
+        <div class="flex items-center gap-2">
+          <app-emoji [name]="category.icon" class="icon-container bg-base-300/40 shrink-0" />
+
+          <div class="flex flex-col gap-0.5">
+            <span> {{ category.name }} </span>
+
+            <span
+              class="text-xs"
+              [class.text-success]="category.type === CategoryType.Income"
+              [class.text-error]="category.type === CategoryType.Expense"
+            >
+              {{ category.type === CategoryType.Income ? 'Receita' : 'Despesa' }}
+            </span>
+          </div>
+        </div>
+      </td>
+
+      <td>
+        <button
+          class="badge badge-soft py-3.5 px-3 cursor-pointer rounded-full border border-transparent text-xs font-semibold"
+          [ngClass]="{
+            'badge-success hover:border-success/50': transaction.isSettled,
+            'badge-warning hover:border-warning/50': !transaction.isSettled,
+            'pointer-events-none': isTransactionSelected
+          }"
+          (click)="onToggleSettled(transaction)"
+        >
+          @if (transaction.isSettled) {
+          <ng-icon name="heroCheck" size="16" />
+          } @else {
+          <ng-icon name="heroClock" size="16" />
+          }
+
+          <span class="truncate">
+            @if (category.type === CategoryType.Income) { {{ transaction.isSettled ? 'Recebido' : 'A
+            receber' }} } @else { {{ transaction.isSettled ? 'Pago' : 'A pagar' }} }
+          </span>
+        </button>
+      </td>
+
+      <td>
+        <span
+          [class.text-success]="category.type === CategoryType.Income"
+          [class.text-error]="category.type === CategoryType.Expense"
+        >
+          {{ category.type === CategoryType.Expense ? '-' : '' }}{{ transaction.amount | currency}}
+        </span>
+      </td>
+
+      <td>
+        @if(!isTransactionSelected) {
+        <div
+          class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+        >
+          @for (action of actions(); track $index) {
+          <app-icon-button
+            [icon]="action.icon"
+            [iconSize]="18"
+            [variant]="action.variant"
+            (clicked)="onAction(action, transaction)"
+          />
+          }
+        </div>
+        }
+      </td>
+    </tr>
+    }
+  </tbody>
+</table>

@@ -1,5 +1,5 @@
 import { FormControl } from '@angular/forms';
-import { BankAccountType } from '../enums/bank-account-type.enum';
+import { BankAccountType } from '../../../shared/enums/bank-account-type.enum';
 
 export interface iCreateOrEditBankAccountForm {
   name: FormControl<string>;

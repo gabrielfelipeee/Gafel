@@ -2,13 +2,13 @@ import { computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, Params } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map, switchMap, Observable, tap, finalize, merge, EMPTY } from 'rxjs';
-import { iPagedResponse } from '../interfaces/paged-response.interface';
+import { PagedResponse } from '../interfaces/paged-response.interface';
 import { PAGINATION_CONFIG } from './constants/pagination-config.constant';
 import { iPaginationQuery } from '@shared/interfaces/pagination-query.interface';
 
 export function createListResource<TFilters extends object, TItem>(config: {
   parser: (params: Params) => iPaginationQuery<Partial<TFilters>>;
-  fetch: (query: iPaginationQuery<Partial<TFilters>>) => Observable<iPagedResponse<TItem>>;
+  fetch: (query: iPaginationQuery<Partial<TFilters>>) => Observable<PagedResponse<TItem>>;
   refresh$?: Observable<void>;
 }) {
   const route = inject(ActivatedRoute);
@@ -23,7 +23,7 @@ export function createListResource<TFilters extends object, TItem>(config: {
   const pendingRequests = signal(0);
   const isLoading = computed(() => pendingRequests() > 0);
 
-  const DEFAULT_RESPONSE: iPagedResponse<TItem> = {
+  const DEFAULT_RESPONSE: PagedResponse<TItem> = {
     items: [],
     offset: 0,
     limit: PAGINATION_CONFIG.DEFAULT_LIMIT,

@@ -1,9 +1,9 @@
 import { Component, input, output } from '@angular/core';
-import { CategoryType } from '@features/category/enums/category-type.enum';
+import { CategoryType } from '@shared/enums/category-type.enum';
 import { CurrencyPipe, DecimalPipe, NgClass } from '@angular/common';
-import { Category } from '@features/category/interfaces/category.interface';
+import { Category } from '@shared/interfaces/category.interface';
 import { IconButtonComponent } from '@shared/components/icon-button/icon-button.component';
-import { iItemActionEvent } from '@shared/interfaces/item-action-event.interface';
+import { ItemActionEvent } from '@shared/interfaces/item-action-event.interface';
 import { iItemActionData } from '@shared/interfaces/item-action-data.interface';
 import { CategoryAction } from '@features/category/types/category-action.type';
 import { EmojiComponent } from '@shared/components/emoji/emoji.component';
@@ -28,7 +28,7 @@ export class CategoryListComponent {
   readonly allCategoriesSelectionChange = output<boolean>();
 
   readonly actions = input.required<iItemActionData<CategoryAction>[]>();
-  readonly action = output<iItemActionEvent<CategoryAction, Category>>();
+  readonly action = output<ItemActionEvent<CategoryAction, Category>>();
 
   onAction(action: CategoryAction, category: Category) {
     this.action.emit({

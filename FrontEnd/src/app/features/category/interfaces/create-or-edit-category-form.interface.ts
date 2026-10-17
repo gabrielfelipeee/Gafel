@@ -1,5 +1,5 @@
 import { FormControl } from '@angular/forms';
-import { CategoryType } from '../enums/category-type.enum';
+import { CategoryType } from '../../../shared/enums/category-type.enum';
 
 export interface CreateOrEditCategoryForm {
   name: FormControl<string>;
