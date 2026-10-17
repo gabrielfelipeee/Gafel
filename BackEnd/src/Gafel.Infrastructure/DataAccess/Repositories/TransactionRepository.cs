@@ -34,7 +34,7 @@ public class TransactionRepository(GafelDbContext context) : ITransactionReadOnl
             )
             .Include(x => x.BankAccount)
             .Include(x => x.Category)
-            .OrderBy(transaction => transaction.Date)
+            .OrderByDescending(transaction => transaction.Date)
             .ThenBy(transaction => transaction.Id);
 
         if (filters.Type.HasValue)
