@@ -43,7 +43,7 @@
 <app-category-grid
   [categories]="response().items"
   [isLoading]="isLoading()"
-  [actions]="actions"
+  [actions]="DEFAULT_ACTION_BUTTONS"
   (action)="handleCategoryAction($event)"
 />
 } @else {
@@ -51,7 +51,7 @@
   [categories]="response().items"
   [categoryTypeFilter]="filters().type"
   [isLoading]="isLoading()"
-  [actions]="actions"
+  [actions]="DEFAULT_ACTION_BUTTONS"
   (action)="handleCategoryAction($event)"
   [selectedCategoryIds]="selectedCategoryIds"
   (categorySelectionChange)="onCategorySelectionChange($event)"

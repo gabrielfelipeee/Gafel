@@ -34,14 +34,14 @@
 <app-bank-account-grid
   [bankAccounts]="response().items"
   [isLoading]="isLoading()"
-  [actions]="actions"
+  [actions]="DEFAULT_ACTION_BUTTONS"
   (action)="handleBankAccountAction($event)"
 />
 } @else {
 <app-bank-account-list
   [bankAccounts]="response().items"
   [isLoading]="isLoading()"
-  [actions]="actions"
+  [actions]="DEFAULT_ACTION_BUTTONS"
   (action)="handleBankAccountAction($event)"
   [selectedBankAccountIds]="selectedBankAccountIds"
   (bankAccountSelectionChange)="onBankAccountSelectionChange($event)"

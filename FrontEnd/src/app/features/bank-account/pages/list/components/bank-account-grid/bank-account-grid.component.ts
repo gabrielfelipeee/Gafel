@@ -1,16 +1,15 @@
-import { CurrencyPipe, NgClass } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { Component, input, output } from '@angular/core';
-import { ItemActionsComponent } from '@shared/components/item-actions/item-actions.component';
 import { ItemActionEvent } from '@shared/interfaces/item-action-event.interface';
-import { iItemActionData } from '@shared/interfaces/item-action-data.interface';
 import { BankAccount } from '@features/bank-account/interfaces/bank-account.interface';
 import { BankAccountType, BankAccountTypeInfo } from '@shared/enums/bank-account-type.enum';
-import { BankAccountAction } from '@features/bank-account/types/bank-account-action.type';
 import { EmojiComponent } from '@shared/components/emoji/emoji.component';
+import { ActionButton } from '@shared/interfaces/action-button.interface';
+import { IconButtonComponent } from '@shared/components/icon-button/icon-button.component';
 
 @Component({
   selector: 'app-bank-account-grid',
-  imports: [CurrencyPipe, ItemActionsComponent, NgClass, EmojiComponent],
+  imports: [CurrencyPipe, EmojiComponent, IconButtonComponent],
   templateUrl: './bank-account-grid.component.html',
 })
 export class BankAccountGridComponent {
@@ -20,10 +19,10 @@ export class BankAccountGridComponent {
   readonly bankAccounts = input.required<BankAccount[]>();
   readonly isLoading = input.required<boolean>();
 
-  readonly actions = input.required<iItemActionData<BankAccountAction>[]>();
-  readonly action = output<ItemActionEvent<BankAccountAction, BankAccount>>();
+  readonly actions = input.required<ActionButton[]>();
+  readonly action = output<ItemActionEvent<ActionButton, BankAccount>>();
 
-  onAction(event: ItemActionEvent<BankAccountAction, BankAccount>) {
-    this.action.emit(event);
+  onAction(action: ActionButton, bankAccount: BankAccount) {
+    this.action.emit({ action, item: bankAccount });
   }
 }

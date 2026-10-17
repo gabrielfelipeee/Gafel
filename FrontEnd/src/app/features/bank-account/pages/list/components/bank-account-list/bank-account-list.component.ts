@@ -2,11 +2,10 @@ import { Component, input, output } from '@angular/core';
 import { CurrencyPipe, NgClass } from '@angular/common';
 import { IconButtonComponent } from '@shared/components/icon-button/icon-button.component';
 import { ItemActionEvent } from '@shared/interfaces/item-action-event.interface';
-import { iItemActionData } from '@shared/interfaces/item-action-data.interface';
 import { BankAccountType, BankAccountTypeInfo } from '@shared/enums/bank-account-type.enum';
 import { BankAccount } from '@features/bank-account/interfaces/bank-account.interface';
-import { BankAccountAction } from '@features/bank-account/types/bank-account-action.type';
 import { EmojiComponent } from '@shared/components/emoji/emoji.component';
+import { ActionButton } from '@shared/interfaces/action-button.interface';
 
 @Component({
   selector: 'app-bank-account-list',
@@ -20,8 +19,8 @@ export class BankAccountListComponent {
   readonly bankAccounts = input.required<BankAccount[]>();
   readonly isLoading = input.required<boolean>();
 
-  readonly actions = input.required<iItemActionData<BankAccountAction>[]>();
-  readonly action = output<ItemActionEvent<BankAccountAction, BankAccount>>();
+  readonly actions = input.required<ActionButton[]>();
+  readonly action = output<ItemActionEvent<ActionButton, BankAccount>>();
 
   readonly selectedBankAccountIds = input.required<Set<string>>();
   readonly bankAccountSelectionChange = output<{
@@ -30,10 +29,17 @@ export class BankAccountListComponent {
   }>();
   readonly allBankAccountsSelectionChange = output<boolean>();
 
-  onAction(action: BankAccountAction, bankAccount: BankAccount) {
-    this.action.emit({
-      action,
-      item: bankAccount,
-    });
+  onAction(action: ActionButton, bankAccount: BankAccount) {
+    this.action.emit({ action, item: bankAccount });
+  }
+
+  onSelectionChange(bankAccount: BankAccount, event: Event) {
+    const selected = (event.target as HTMLInputElement).checked;
+    this.bankAccountSelectionChange.emit({ id: bankAccount.id, selected });
+  }
+
+  onAllSelectionChange(event: Event) {
+    const selected = (event.target as HTMLInputElement).checked;
+    this.allBankAccountsSelectionChange.emit(selected);
   }
 }

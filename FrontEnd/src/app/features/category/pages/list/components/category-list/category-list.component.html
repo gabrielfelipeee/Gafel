@@ -11,16 +11,12 @@
   <thead>
     <tr>
       <th>
-        @if(selectedCategoryIds().size > 0) {
         <input
           type="checkbox"
           class="checkbox checkbox-sm transition-opacity-100 duration-200"
           [checked]="selectedCategoryIds().size === categories().length"
-          (change)="allCategoriesSelectionChange.emit($any($event.target).checked)"
+          (change)="onAllSelectionChange($event)"
         />
-        } @else {
-        <span>#</span>
-        }
       </th>
       <th>Categoria</th>
       <th>Tipo</th>
@@ -49,38 +45,25 @@
           [class.opacity-0]="!isCategorySelected && selectedCategoryIds().size === 0"
           [class.opacity-100]="isCategorySelected || selectedCategoryIds().size > 0"
           [checked]="isCategorySelected"
-          (change)="categorySelectionChange.emit({
-                id: category.id,
-                selected: $any($event.target).checked
-            })"
+          (change)="onSelectionChange(category, $event)"
         />
       </td>
 
       <td>
-        <div class="flex items-center gap-4">
-          <app-emoji
-            [name]="category.icon"
-            class="icon-container bg-base-200"
-            [ngClass]="{
-              'group-hover:bg-primary/15': category.type === CategoryType.Income,
-              'bg-primary/15': selectedCategoryIds().has(category.id) && category.type === CategoryType.Income,
-              
-              'group-hover:bg-error/15': category.type === CategoryType.Expense,
-              'bg-error/15': selectedCategoryIds().has(category.id) && category.type === CategoryType.Expense
-            }"
-          />
+        <div class="flex items-center gap-2">
+          <app-emoji [name]="category.icon" class="icon-container bg-base-300/40 shrink-0" />
 
-          <span class="truncate"> {{ category.name }} </span>
+          <span> {{ category.name }} </span>
         </div>
       </td>
 
       <td>
         <div
-          class="badge badge-soft"
+          class="badge badge-soft py-3.5 px-3 rounded-full"
           [class.badge-error]="category.type === CategoryType.Expense"
           [class.badge-success]="category.type === CategoryType.Income"
         >
-          {{ category.type === CategoryType.Income ? 'receita' : 'despesa' }}
+          {{ category.type === CategoryType.Income ? 'Receita' : 'Despesa' }}
         </div>
       </td>
 
@@ -116,8 +99,8 @@
           <app-icon-button
             [icon]="action.icon"
             [iconSize]="18"
-            [variant]="action.key === 'delete' ? 'error' : 'default'"
-            (clicked)="onAction(action.key, category)"
+            [variant]="action.variant"
+            (clicked)="onAction(action, category)"
           />
           }
         </div>

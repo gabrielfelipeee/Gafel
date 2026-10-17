@@ -1,77 +1,68 @@
-<ul
-  class="list-none grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-  [ngClass]="{ 'opacity-50 pointer-events-none': isLoading() }"
->
+<ul class="app-card-grid" [class.app-disabled]="isLoading()">
   @for (category of categories(); track category.id) {
-  <li class="group relative surface flex flex-col gap-4 font-medium">
-    <app-item-actions
-      class="absolute top-1 right-1"
-      [actions]="actions()"
-      [item]="category"
-      (clicked)="onAction($event)"
-    />
+  <li class="app-card">
+    <div
+      class="absolute inset-x-0 top-0 h-0.5 bg-linear-to-r from-transparent to-transparent"
+      [ngClass]="category.type === CategoryType.Income ? 'via-success' : 'via-error'"
+    ></div>
 
-    <!-- Categoria + ícone + tipo -->
-    <div class="flex items-center gap-4 pr-8">
-      <span
-        class="icon-container shrink-0"
-        [class.group-hover:text-primary]="category.type === CategoryType.Income"
-        [class.group-hover:text-error]="category.type === CategoryType.Expense"
-      >
-        <app-emoji
-          [name]="category.icon"
-          class="icon-container bg-base-300/40"
-          [ngClass]="{
-              'group-hover:bg-primary/15': category.type === CategoryType.Income,
-              'group-hover:bg-error/15': category.type === CategoryType.Expense
-            }"
-        />
-      </span>
+    <div class="app-card-body">
+      <div class="flex items-center gap-2">
+        <app-emoji [name]="category.icon" class="icon-container bg-base-300/40" />
 
-      <div class="min-w-0">
-        <span class="block font-bold text-xl truncate">{{ category.name }}</span>
+        <div class="flex flex-col gap-0.5">
+          <span> {{ category.name }} </span>
 
-        <div
-          class="badge badge-soft"
-          [class.badge-error]="category.type === CategoryType.Expense"
-          [class.badge-success]="category.type === CategoryType.Income"
-        >
-          {{ category.type === CategoryType.Income ? 'receita' : 'despesa' }}
+          <span
+            class="text-xs"
+            [class.text-success]="category.type === CategoryType.Income"
+            [class.text-error]="category.type === CategoryType.Expense"
+          >
+            {{ category.type === CategoryType.Income ? 'Receita' : 'Despesa' }}
+          </span>
         </div>
       </div>
-    </div>
 
-    <div class="divider my-0"></div>
-
-    <!-- Participação -->
-    <div>
-      <div class="flex items-center justify-between text-xs">
-        <span>
-          % do total de {{ category.type === CategoryType.Income ? 'receitas' : 'despesas' }}
-        </span>
-
-        <span> {{ 100 | number: '1.2-2' }}% </span>
-      </div>
-
-      <progress
-        class="progress mt-2 w-full"
-        [class.progress-success]="category.type === CategoryType.Income"
-        [class.progress-error]="category.type === CategoryType.Expense"
-        value="50"
-        max="100"
-      ></progress>
-    </div>
-
-    <!-- Total -->
-    <div>
-      <span class="text-xs"> Total no mês </span>
+      <!-- Total -->
       <span
-        class="block text-2xl"
+        class="text-3xl font-bold my-4"
         [class.text-success]="category.type === CategoryType.Income"
         [class.text-error]="category.type === CategoryType.Expense"
       >
-        {{ (category.type === CategoryType.Income ? '+ ' : '- ') + (1000 | currency: 'BRL') }}
+        {{ category.type === CategoryType.Expense ? '-' : '' }}{{ 1000 | currency}}
       </span>
+
+      <!-- Participação -->
+      <div>
+        <div class="flex items-center justify-between text-xs">
+          <span>
+            % do total de {{ category.type === CategoryType.Income ? 'receitas' : 'despesas' }}
+          </span>
+
+          <span> {{ 100 | number: '1.2-2' }}% </span>
+        </div>
+
+        <progress
+          class="progress mt-2 w-full"
+          [class.progress-success]="category.type === CategoryType.Income"
+          [class.progress-error]="category.type === CategoryType.Expense"
+          value="50"
+          max="100"
+        ></progress>
+
+        <span class="text-xs">12 movimentações neste mês</span>
+      </div>
+    </div>
+
+    <div class="app-card-footer justify-end gap-1">
+      @for (action of actions(); track $index) {
+      <app-icon-button
+        [icon]="action.icon"
+        [iconSize]="18"
+        [variant]="action.variant"
+        (clicked)="onAction(action, category)"
+      />
+      }
     </div>
   </li>
   }

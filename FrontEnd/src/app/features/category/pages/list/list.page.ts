@@ -19,7 +19,6 @@ import { PaginatorComponent } from '@shared/components/paginator/paginator.compo
 import { CategoryApi } from '@features/category/apis/category.api';
 import { Category } from '@shared/interfaces/category.interface';
 import { CategoryListFilters } from '@features/category/interfaces/category-list-filters.interface';
-import { iItemActionData } from '@shared/interfaces/item-action-data.interface';
 import {
   CATEGORY_LIMIT_OPTIONS,
   categoryListQueryParser,
@@ -40,10 +39,11 @@ import { IconButtonComponent } from '@shared/components/icon-button/icon-button.
 import { CategoryGridComponent } from './components/category-grid/category-grid.component';
 import { ViewMode } from '@shared/types/view-mode.type';
 import { CategoryListComponent } from './components/category-list/category-list.component';
-import { CategoryAction } from '@features/category/types/category-action.type';
 import { BreakpointObserverService } from '@shared/services/breakpoint-observer.service';
 import { ContentSkeletonComponent } from '@shared/components/content-skeleton/content-skeleton.component';
 import { CustomRadioGroupOption } from '@shared/interfaces/custom-radio-group-option.interface';
+import { DEFAULT_ACTION_BUTTONS } from '@shared/constants/action-buttons.constants';
+import { ActionButton } from '@shared/interfaces/action-button.interface';
 
 @Component({
   selector: 'app-category-list-page',
@@ -78,20 +78,8 @@ import { CustomRadioGroupOption } from '@shared/interfaces/custom-radio-group-op
 })
 export class CategoryListPage implements OnInit {
   readonly CATEGORY_LIMIT_OPTIONS = CATEGORY_LIMIT_OPTIONS;
+  readonly DEFAULT_ACTION_BUTTONS = DEFAULT_ACTION_BUTTONS;
 
-  readonly actions: iItemActionData<CategoryAction>[] = [
-    {
-      key: 'edit',
-      label: 'Editar',
-      icon: 'heroPencil',
-    },
-    {
-      key: 'delete',
-      label: 'Excluir',
-      icon: 'heroTrash',
-      hoverClass: 'hover:bg-error/10 hover:text-error',
-    },
-  ];
   readonly categoryTypeOptions: CustomRadioGroupOption<CategoryType | undefined>[] = [
     {
       value: undefined,
@@ -176,8 +164,8 @@ export class CategoryListPage implements OnInit {
     this.viewMode.set(mode);
   }
 
-  async handleCategoryAction(event: ItemActionEvent<CategoryAction, Category>) {
-    switch (event.action) {
+  async handleCategoryAction(event: ItemActionEvent<ActionButton, Category>) {
+    switch (event.action.key) {
       case 'edit':
         this.onCreateOrEditCategory(event.item);
         break;

@@ -16,7 +16,6 @@ import { ButtonComponent } from '@shared/components/button/button.component';
 import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
-import { iItemActionData } from '@shared/interfaces/item-action-data.interface';
 import { createListResource } from '@shared/query/create-list-resource';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { EmptyListComponent } from '@shared/components/empty-list/empty-list.component';
@@ -39,8 +38,9 @@ import { ContentSkeletonComponent } from '@shared/components/content-skeleton/co
 import { IconButtonComponent } from '@shared/components/icon-button/icon-button.component';
 import { ViewMode } from '@shared/types/view-mode.type';
 import { BankAccountGridComponent } from './components/bank-account-grid/bank-account-grid.component';
-import { BankAccountAction } from '@features/bank-account/types/bank-account-action.type';
 import { BankAccountListComponent } from './components/bank-account-list/bank-account-list.component';
+import { DEFAULT_ACTION_BUTTONS } from '@shared/constants/action-buttons.constants';
+import { ActionButton } from '@shared/interfaces/action-button.interface';
 
 @Component({
   selector: 'app-list-bank-account',
@@ -74,20 +74,7 @@ import { BankAccountListComponent } from './components/bank-account-list/bank-ac
 })
 export class ListPage implements OnInit {
   readonly BANK_ACCOUNT_LIMIT_OPTIONS = BANK_ACCOUNT_LIMIT_OPTIONS;
-
-  readonly actions: iItemActionData<BankAccountAction>[] = [
-    {
-      key: 'edit',
-      label: 'Editar',
-      icon: 'heroPencil',
-    },
-    {
-      key: 'delete',
-      label: 'Excluir',
-      icon: 'heroTrash',
-      hoverClass: 'hover:bg-error/10 hover:text-error',
-    },
-  ];
+  readonly DEFAULT_ACTION_BUTTONS = DEFAULT_ACTION_BUTTONS;
 
   private readonly router = inject(Router);
   private readonly bankAccountApi = inject(BankAccountApi);
@@ -150,8 +137,8 @@ export class ListPage implements OnInit {
     this.viewMode.set(mode);
   }
 
-  async handleBankAccountAction(event: ItemActionEvent<BankAccountAction, BankAccount>) {
-    switch (event.action) {
+  async handleBankAccountAction(event: ItemActionEvent<ActionButton, BankAccount>) {
+    switch (event.action.key) {
       case 'edit':
         this.onCreateOrEditBankAccount(event.item);
         break;

@@ -4,9 +4,8 @@ import { CurrencyPipe, DecimalPipe, NgClass } from '@angular/common';
 import { Category } from '@shared/interfaces/category.interface';
 import { IconButtonComponent } from '@shared/components/icon-button/icon-button.component';
 import { ItemActionEvent } from '@shared/interfaces/item-action-event.interface';
-import { iItemActionData } from '@shared/interfaces/item-action-data.interface';
-import { CategoryAction } from '@features/category/types/category-action.type';
 import { EmojiComponent } from '@shared/components/emoji/emoji.component';
+import { ActionButton } from '@shared/interfaces/action-button.interface';
 
 @Component({
   selector: 'app-category-list',
@@ -27,13 +26,20 @@ export class CategoryListComponent {
   }>();
   readonly allCategoriesSelectionChange = output<boolean>();
 
-  readonly actions = input.required<iItemActionData<CategoryAction>[]>();
-  readonly action = output<ItemActionEvent<CategoryAction, Category>>();
+  readonly actions = input.required<ActionButton[]>();
+  readonly action = output<ItemActionEvent<ActionButton, Category>>();
 
-  onAction(action: CategoryAction, category: Category) {
-    this.action.emit({
-      action,
-      item: category,
-    });
+  onAction(action: ActionButton, category: Category) {
+    this.action.emit({ action, item: category });
+  }
+
+  onSelectionChange(category: Category, event: Event) {
+    const selected = (event.target as HTMLInputElement).checked;
+    this.categorySelectionChange.emit({ id: category.id, selected });
+  }
+
+  onAllSelectionChange(event: Event) {
+    const selected = (event.target as HTMLInputElement).checked;
+    this.allCategoriesSelectionChange.emit(selected);
   }
 }
