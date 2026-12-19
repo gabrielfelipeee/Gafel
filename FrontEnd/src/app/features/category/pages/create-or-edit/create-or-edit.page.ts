@@ -10,7 +10,7 @@ import { CreateOrEditCategoryForm } from '@features/category/interfaces/create-o
 import { CustomInputComponent } from '@shared/components/custom-input/custom-input.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { CATEGORY_RULES } from '@features/category/rules/category.rules';
-import { CategoryApi } from '@features/category/apis/category.api';
+import { CategoryApi } from '@shared/apis/category.api';
 import { ToastService } from '@shared/services/toast.service';
 import { iErrorResponse } from '@shared/interfaces/error-response.interface';
 import { mapApiErrorsToForm } from '@shared/utils/map-api-errors-to-form.utils';

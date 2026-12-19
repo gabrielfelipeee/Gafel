@@ -1,23 +1,47 @@
 import { computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, Params } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { map, switchMap, Observable, tap, finalize, merge, EMPTY } from 'rxjs';
+import {
+  combineLatest,
+  EMPTY,
+  finalize,
+  map,
+  merge,
+  Observable,
+  BehaviorSubject,
+  shareReplay,
+  switchMap,
+  tap,
+  withLatestFrom,
+} from 'rxjs';
 import { PagedResponse } from '../interfaces/paged-response.interface';
 import { PAGINATION_CONFIG } from './constants/pagination-config.constant';
-import { iPaginationQuery } from '@shared/interfaces/pagination-query.interface';
+import { PaginationQuery } from '@shared/interfaces/pagination-query.interface';
 
 export function createListResource<TFilters extends object, TItem>(config: {
-  parser: (params: Params) => iPaginationQuery<Partial<TFilters>>;
-  fetch: (query: iPaginationQuery<Partial<TFilters>>) => Observable<PagedResponse<TItem>>;
+  parser: (params: Params) => PaginationQuery<Partial<TFilters>>;
+  fetch: (query: PaginationQuery<Partial<TFilters>>) => Observable<PagedResponse<TItem>>;
   refresh$?: Observable<void>;
 }) {
-  const route = inject(ActivatedRoute);
   const router = inject(Router);
+  const route = inject(ActivatedRoute);
 
-  const query$ = route.queryParams.pipe(map(config.parser));
+  const query$ = route.queryParams.pipe(
+    map(config.parser),
+    shareReplay({ bufferSize: 1, refCount: true }),
+  );
+  const localFilters$ = new BehaviorSubject<Partial<TFilters>>({});
+  const combinedQuery$ = combineLatest([query$, localFilters$]).pipe(
+    map(([query, localFilters]) => ({
+      ...query,
+      filters: { ...query.filters, ...localFilters },
+    })),
+    shareReplay({ bufferSize: 1, refCount: true }),
+  );
 
-  const filters = toSignal(query$.pipe(map(query => query.filters)), {
-    initialValue: config.parser(route.snapshot.queryParams).filters,
+  const initialQuery = config.parser(route.snapshot.queryParams);
+  const filters = toSignal(combinedQuery$.pipe(map(query => query.filters)), {
+    initialValue: initialQuery.filters,
   });
 
   const pendingRequests = signal(0);
@@ -31,8 +55,11 @@ export function createListResource<TFilters extends object, TItem>(config: {
   };
   const response = toSignal(
     merge(
-      query$,
-      config.refresh$?.pipe(map(() => config.parser(route.snapshot.queryParams))) ?? EMPTY,
+      combinedQuery$,
+      config.refresh$?.pipe(
+        withLatestFrom(combinedQuery$),
+        map(([, query]) => query),
+      ) ?? EMPTY,
     ).pipe(
       tap(() => pendingRequests.update(v => v + 1)),
       switchMap(query =>
@@ -56,8 +83,21 @@ export function createListResource<TFilters extends object, TItem>(config: {
     });
   }
 
+  function setLocalFilters(filters: Partial<TFilters>) {
+    localFilters$.next(filters);
+
+    if (config.parser(route.snapshot.queryParams).offset > 0) {
+      router.navigate([], {
+        relativeTo: route,
+        queryParams: { offset: 0 },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    }
+  }
+
   // helpers de paginação
-  function patch(partial: Partial<iPaginationQuery<TFilters>>) {
+  function patch(partial: Partial<PaginationQuery<TFilters>>) {
     router.navigate([], {
       relativeTo: route,
       queryParams: partial,
@@ -65,10 +105,10 @@ export function createListResource<TFilters extends object, TItem>(config: {
       replaceUrl: true,
     });
   }
+
   function setOffset(offset: number) {
     patch({ offset });
   }
-
   function setLimit(limit: number) {
     patch({ offset: 0, limit });
   }
@@ -80,5 +120,6 @@ export function createListResource<TFilters extends object, TItem>(config: {
     setOffset,
     setLimit,
     setFilters,
+    setLocalFilters,
   };
 }

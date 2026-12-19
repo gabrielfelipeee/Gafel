@@ -20,7 +20,7 @@ import { iCreateOrEditBankAccountForm } from '@features/bank-account/interfaces/
 import { BANK_ACCOUNT_RULES } from '@features/bank-account/rules/bank-account.rules';
 import { BankAccountTypeInfo, BankAccountType } from '@shared/enums/bank-account-type.enum';
 import { iCreateOrEditBankAccountRequest } from '@features/bank-account/interfaces/create-or-edit-bank-account-request.interface';
-import { BankAccountApi } from '@features/bank-account/apis/bank-account.api';
+import { BankAccountApi } from '@shared/apis/bank-account.api';
 import { CustomSelectComponent } from '@shared/components/custom-select/custom-select.component';
 import { SelectOption } from '@shared/interfaces/select-option.interface';
 import { heroArrowLeft, heroArrowPath } from '@ng-icons/heroicons/outline';

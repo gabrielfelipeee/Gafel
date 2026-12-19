@@ -4,7 +4,7 @@
 <div
   class="flex flex-col justify-center gap-8 border-b border-primary/20 py-4 mb-4 sticky top-0 z-10 bg-base-100"
 >
-  <div class="flex items-center justify-end md:justify-between gap-4">
+  <div class="flex items-center justify-between gap-4">
     @if (breakpointObserverService.isDesktop()) {
     <div class="flex items-center justify-center gap-1">
       <app-icon-button
@@ -18,18 +18,115 @@
         (clicked)="onViewModeChange('grid')"
       />
     </div>
+    } @else {
+    <ng-container *ngTemplateOutlet="searchInput"></ng-container>
     }
 
-    <app-button icon="heroPlus" (clicked)="onCreateOrEditTransaction()">novo lançamento</app-button>
+    <app-button icon="heroPlus" (clicked)="onCreateOrEditTransaction()">
+      novo <span class="hidden sm:inline">lançamento</span>
+    </app-button>
   </div>
 
-  <input
-    type="text"
-    placeholder="Pesquisar..."
-    class="input input-md outline-none border-primary w-full max-w-100"
-    [formControl]="searchControl"
-  />
+  <div class="flex items-center sm:justify-end lg:justify-between gap-4 flex-wrap">
+    @if (breakpointObserverService.isDesktop()) {
+    <ng-container *ngTemplateOutlet="searchInput"></ng-container>
+    }
+
+    <div class="w-full sm:w-auto flex items-center sm:justify-between gap-4 flex-wrap">
+      <app-month-picker
+        [value]="filters().month"
+        (valueChange)="onMonthChange($event)"
+        class="flex-1 sm:flex-none"
+      />
+
+      <app-custom-radio-group
+        [options]="categoryTypeOptions"
+        [value]="filters().type"
+        (valueChange)="onCategoryTypeChange($event)"
+        class="w-full sm:w-auto shrink-0 order-first sm:order-0"
+      />
+
+      <select
+        class="shrink-0 select select-md w-40 h-10.5 rounded-xl border-base outline-none font-mono font-semibold cursor-pointer transition-colors duration-200 hover:border-primary"
+        [formControl]="filterForm.controls.sort"
+      >
+        @for (option of sortOptions; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+
+      <app-drawer icon="heroAdjustmentsHorizontal" title="Filtros">
+        <form [formGroup]="filterForm" class="flex flex-col">
+          <!-- Status -->
+          <section class="grid gap-4">
+            <h3>Status</h3>
+
+            <app-custom-radio-group
+              class="w-full"
+              [options]="settlementStatusOptions"
+              [value]="filterForm.controls.isSettled.value"
+              (valueChange)="filterForm.controls.isSettled.setValue($event)"
+            />
+          </section>
+
+          <span class="divider p-0 mx-0 my-4"></span>
+
+          <!-- Classificação -->
+          <section class="grid gap-4">
+            <h3>Classificação</h3>
+
+            <app-custom-select
+              label="Conta bancária"
+              bottomSheetTitle="Selecione a conta bancária"
+              formControlName="bankAccountId"
+              [options]="bankAccountOptions()"
+            />
+
+            <app-custom-select
+              label="Categoria"
+              bottomSheetTitle="Selecione a categoria"
+              formControlName="categoryId"
+              [options]="categoryOptions()"
+            />
+          </section>
+
+          <span class="divider p-0 mx-0 mt-0 mb-4"></span>
+
+          <!-- Faixa de valores -->
+          <section class="grid gap-4">
+            <h3>Faixa de valores</h3>
+
+            <app-custom-input
+              type="currency"
+              label="Valor Mínimo"
+              icon="faSolidBrazilianRealSign"
+              placeholder="0,00"
+              formControlName="minimumAmount"
+              [errorMessages]="filterFormErrorMessages.minimumAmount"
+            />
+
+            <app-custom-input
+              type="currency"
+              label="Valor Máximo"
+              icon="faSolidBrazilianRealSign"
+              placeholder="0,00"
+              formControlName="maximumAmount"
+              [errorMessages]="filterFormErrorMessages.maximumAmount"
+            />
+          </section>
+        </form>
+        <div drawer-footer class="grid grid-cols-2 gap-4">
+          <app-button icon="heroArrowPath" [variant]="'default'" (clicked)="clearFilters()">
+            Limpar filtros
+          </app-button>
+
+          <app-button icon="heroCheck" (clicked)="applyFilters()"> Aplicar filtros </app-button>
+        </div>
+      </app-drawer>
+    </div>
+  </div>
 </div>
+
 @if(response().items.length) { @if(viewMode() === 'grid') {
 
 <app-transaction-grid
@@ -54,8 +151,8 @@
 <app-content-skeleton [totalItems]="3" [viewMode]="viewMode()" [columnsCount]="7" />
 } @else {
 <app-empty-list
-  title="Nenhuma conta bancária encontrada"
-  description="Não encontramos nenhuma conta com os filtros ou termo de pesquisa informados."
+  title="Nenhum lançamento encontrado"
+  description="Não encontramos nenhum lançamento com os filtros ou termo de pesquisa informados."
 />
 }
 
@@ -67,6 +164,15 @@
   (offsetChange)="onOffsetChange($event)"
   (limitChange)="onLimitChange($event)"
 />
+
+<ng-template #searchInput>
+  <input
+    type="text"
+    placeholder="Pesquisar..."
+    class="input input-md outline-none border-primary w-full min-w-59.25 max-w-100 flex-1"
+    [formControl]="filterForm.controls.search"
+  />
+</ng-template>
 }
 
 <router-outlet />

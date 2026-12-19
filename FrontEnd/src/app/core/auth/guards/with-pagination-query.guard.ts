@@ -1,29 +1,28 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Params, Router } from '@angular/router';
 
+const normalize = (params: Params): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(params)
+      .filter(([, v]) => v !== undefined && v !== null && v !== '')
+      .map(([k, v]) => [k, String(v)])
+      .sort(([a], [b]) => a.localeCompare(b)),
+  );
+
 export function withPaginationQueryGuard<TFilters>(config: {
   parser: (params: Params) => { offset: number; limit: number; filters: Partial<TFilters> };
-}) {
-  const guard: CanActivateFn = (route, state) => {
+}): CanActivateFn {
+  return (route, state) => {
     const router = inject(Router);
 
-    const raw = route.queryParams;
-    const parsed = config.parser(raw);
+    const { offset, limit, filters } = config.parser(route.queryParams);
+    const expected = { offset, limit, ...filters };
 
     const changed =
-      Number(raw['offset']) !== parsed.offset || Number(raw['limit']) !== parsed.limit;
+      JSON.stringify(normalize(route.queryParams)) !== JSON.stringify(normalize(expected));
 
-    if (changed) {
-      return router.createUrlTree([state.url.split('?')[0]], {
-        queryParams: {
-          offset: parsed.offset,
-          limit: parsed.limit,
-          ...parsed.filters,
-        },
-      });
-    }
+    if (changed) return router.createUrlTree([state.url.split('?')[0]], { queryParams: expected });
+
     return true;
   };
-
-  return guard;
 }

@@ -1,5 +1,5 @@
 import { Params } from '@angular/router';
-import { iPaginationQuery } from '@shared/interfaces/pagination-query.interface';
+import { PaginationQuery } from '@shared/interfaces/pagination-query.interface';
 import { PAGINATION_CONFIG } from '../constants/pagination-config.constant';
 
 type QueryParamParser<T> = (value: unknown) => T | null | undefined;
@@ -37,7 +37,7 @@ export function createQueryParser<T extends object>(schema: QueryParserOptions<T
     ? (schema.defaultLimit ?? PAGINATION_CONFIG.DEFAULT_LIMIT)
     : PAGINATION_CONFIG.DEFAULT_LIMIT;
 
-  return (params: Params): iPaginationQuery<Partial<T>> => {
+  return (params: Params): PaginationQuery<Partial<T>> => {
     const limitRaw = parseNumber(params['limit'], defaultLimit);
     const limit = validLimits.includes(limitRaw) ? limitRaw : defaultLimit;
 

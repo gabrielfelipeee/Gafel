@@ -27,7 +27,7 @@ import {
 } from '@features/bank-account/parsers/bank-account-list-query.parser';
 import { iBankAccountListFilters } from '@features/bank-account/interfaces/bank-account-list-filters.interface';
 import { BankAccount } from '@features/bank-account/interfaces/bank-account.interface';
-import { BankAccountApi } from '@features/bank-account/apis/bank-account.api';
+import { BankAccountApi } from '@shared/apis/bank-account.api';
 import { ItemActionEvent } from '@shared/interfaces/item-action-event.interface';
 import { ConfirmationModalService } from '@shared/services/confirmation-modal.service';
 import { ToastService } from '@shared/services/toast.service';

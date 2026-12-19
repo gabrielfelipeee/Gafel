@@ -3,7 +3,7 @@ import { ResolveFn } from '@angular/router';
 import { catchError } from 'rxjs';
 import { ToastService } from '@shared/services/toast.service';
 import { iErrorResponse } from '@shared/interfaces/error-response.interface';
-import { BankAccountApi } from '../apis/bank-account.api';
+import { BankAccountApi } from '../../../shared/apis/bank-account.api';
 import { BankAccount } from '../interfaces/bank-account.interface';
 
 export const getBankAccountResolver: ResolveFn<BankAccount> = route => {

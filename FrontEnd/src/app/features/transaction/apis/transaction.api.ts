@@ -17,9 +17,13 @@ export class TransactionApi {
   getAll(filters: TransactionFilters): Observable<PagedResponse<Transaction>> {
     let params = new HttpParams().set('offset', filters.offset).set('limit', filters.limit);
 
-    if (filters.startDate) params = params.set('startDate', filters.startDate);
+    if (filters.search) params = params.set('search', filters.search);
 
+    if (filters.startDate) params = params.set('startDate', filters.startDate);
     if (filters.endDate) params = params.set('endDate', filters.endDate);
+
+    if (filters.sort !== undefined && filters.sort !== null)
+      params = params.set('sort', filters.sort);
 
     if (filters.type !== undefined && filters.type !== null)
       params = params.set('type', filters.type);

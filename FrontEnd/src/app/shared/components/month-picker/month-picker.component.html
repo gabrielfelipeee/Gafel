@@ -1,0 +1,51 @@
+<div class="w-67.5 flex items-center justify-between gap-1 font-mono font-semibold">
+  <!-- Mês anterior -->
+  <app-icon-button icon="heroChevronLeft" (clicked)="onPrevMonth()" />
+
+  <!-- Seletor de mês -->
+  <div class="dropdown dropdown-center">
+    <button
+      tabindex="0"
+      class="cursor-pointer flex items-center justify-center gap-2 w-44 shrink-0 text-sm transition-colors hover:text-primary"
+    >
+      <span>{{ label() }}</span>
+
+      <ng-icon name="heroChevronDown" size="14" />
+    </button>
+
+    <!-- Dropdown -->
+    <div
+      tabindex="0"
+      class="dropdown-content mt-3 w-64 rounded-xl bg-base-100 border border-base-300 p-2 shadow-lg"
+    >
+      <!-- Navegação de ano -->
+      <div class="flex items-center justify-between mb-3">
+        <app-icon-button icon="heroChevronLeft" (clicked)="onPrevYear()" />
+
+        <span class="text-sm"> {{ viewYear() }} </span>
+
+        <app-icon-button icon="heroChevronRight" (clicked)="onNextYear()" />
+      </div>
+
+      <!-- Grade de meses -->
+      <div class="grid grid-cols-3 gap-1">
+        @for (m of months(); track m.index) {
+        <button
+          type="button"
+          class="cursor-pointer rounded-full px-3 py-1.5 text-sm capitalize transition-colors duration-200"
+          [ngClass]="{
+            'bg-primary/10 text-primary ': isSelected(m.index),
+            'hover:bg-primary/10 hover:text-primary': !isSelected(m.index),
+          }"
+          (click)="onSelectMonth(m.index)"
+        >
+          {{ m.name }}
+        </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Próximo mês -->
+  <app-icon-button icon="heroChevronRight" (clicked)="onNextMonth()" />
+</div>

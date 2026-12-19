@@ -16,7 +16,7 @@ import { ButtonComponent } from '@shared/components/button/button.component';
 import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
-import { CategoryApi } from '@features/category/apis/category.api';
+import { CategoryApi } from '@shared/apis/category.api';
 import { Category } from '@shared/interfaces/category.interface';
 import { CategoryListFilters } from '@features/category/interfaces/category-list-filters.interface';
 import {

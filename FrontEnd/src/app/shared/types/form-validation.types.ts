@@ -11,7 +11,8 @@ export type FormValidationErrorKey =
   // Customizados
   | 'requiresNumber'
   | 'requiresSpecialChar'
-  | 'passwordMismatch';
+  | 'passwordMismatch'
+  | 'numberComparison';
 
 export type FormFieldErrorMessages = Partial<Record<FormValidationErrorKey, string>>;
 

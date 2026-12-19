@@ -1,10 +1,10 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { environment } from '../../../../environments/environment.development';
+import { environment } from '../../../environments/environment.development';
 import { PagedResponse } from '@shared/interfaces/paged-response.interface';
-import { BankAccount } from '../interfaces/bank-account.interface';
-import { iCreateOrEditBankAccountRequest } from '../interfaces/create-or-edit-bank-account-request.interface';
+import { BankAccount } from '../../features/bank-account/interfaces/bank-account.interface';
+import { iCreateOrEditBankAccountRequest } from '../../features/bank-account/interfaces/create-or-edit-bank-account-request.interface';
 
 @Injectable({
   providedIn: 'root',

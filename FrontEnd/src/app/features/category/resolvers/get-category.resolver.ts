@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { ResolveFn } from '@angular/router';
 import { catchError } from 'rxjs';
 import { Category } from '../../../shared/interfaces/category.interface';
-import { CategoryApi } from '../apis/category.api';
+import { CategoryApi } from '../../../shared/apis/category.api';
 import { ToastService } from '@shared/services/toast.service';
 import { iErrorResponse } from '@shared/interfaces/error-response.interface';
 

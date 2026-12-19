@@ -1,0 +1,37 @@
+<app-icon-button [icon]="icon()" (clicked)="onOpen()" />
+
+<div class="drawer drawer-end">
+  <input id="my-drawer-5" type="checkbox" class="drawer-toggle" [checked]="isDrawerOpen()" />
+
+  <div class="drawer-side">
+    <button
+      for="my-drawer-5"
+      aria-label="Fechar Drawer"
+      class="drawer-overlay"
+      (click)="onClose()"
+    ></button>
+
+    <div
+      class="absolute top-20.25 flex flex-col h-[calc(100dvh-81px)] w-full max-w-112.5 overflow-hidden bg-base-100"
+    >
+      <!-- Header fixo -->
+      <div
+        class="flex shrink-0 items-center justify-between gap-3 border-b border-base bg-base-100 px-4 py-2"
+      >
+        <h2 class="text-lg font-bold capitalize">{{ title() }}</h2>
+
+        <app-icon-button icon="heroXMark" (clicked)="onClose()" />
+      </div>
+
+      <!-- Conteúdo com scroll -->
+      <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pt-4">
+        <ng-content />
+      </div>
+
+      <!-- Footer genérico e opcional -->
+      <div class="shrink-0 border-t border-base bg-base-100 p-4">
+        <ng-content select="[drawer-footer]" />
+      </div>
+    </div>
+  </div>
+</div>

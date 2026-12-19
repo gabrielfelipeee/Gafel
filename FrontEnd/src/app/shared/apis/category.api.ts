@@ -1,11 +1,11 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { environment } from '../../../../environments/environment.development';
-import { CreateOrEditCategoryRequest } from '../interfaces/create-or-edit-category-request.interface';
-import { Category } from '../../../shared/interfaces/category.interface';
+import { environment } from '../../../environments/environment.development';
+import { CreateOrEditCategoryRequest } from '../../features/category/interfaces/create-or-edit-category-request.interface';
+import { Category } from '../interfaces/category.interface';
 import { PagedResponse } from '@shared/interfaces/paged-response.interface';
-import { CategoryType } from '../../../shared/enums/category-type.enum';
+import { CategoryType } from '../enums/category-type.enum';
 
 @Injectable({
   providedIn: 'root',
