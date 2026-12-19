@@ -412,6 +412,24 @@ namespace Gafel.Domain.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Texto de pesquisa deve ter no máximo 100 caracteres..
+        /// </summary>
+        public static string SEARCH_TEXT_TOO_LONG {
+            get {
+                return ResourceManager.GetString("SEARCH_TEXT_TOO_LONG", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A opção de ordenação é inválida..
+        /// </summary>
+        public static string SORT_INVALID {
+            get {
+                return ResourceManager.GetString("SORT_INVALID", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Valor deve estar entre 0.01 e 10.000.000..
         /// </summary>
         public static string TRANSACTION_AMOUNT_OUT_OF_RANGE {

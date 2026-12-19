@@ -2,6 +2,7 @@
 using Gafel.Domain.Entities;
 using Gafel.Domain.Repositories.Transaction;
 using Microsoft.EntityFrameworkCore;
+using Gafel.Domain.Enums;
 
 namespace Gafel.Infrastructure.DataAccess.Repositories;
 
@@ -26,16 +27,37 @@ public class TransactionRepository(GafelDbContext context) : ITransactionReadOnl
     {
         IQueryable<Transaction> query = _context.Transactions
             .AsNoTracking()
-            .Where(transaction => 
+            .Where(transaction =>
                 transaction.IsActive &&
                 transaction.PersonId == person.Id &&
                 transaction.Date >= filters.StartDate &&
                 transaction.Date <= filters.EndDate
             )
             .Include(x => x.BankAccount)
-            .Include(x => x.Category)
-            .OrderByDescending(transaction => transaction.Date)
-            .ThenBy(transaction => transaction.Id);
+            .Include(x => x.Category);
+
+        if (!string.IsNullOrWhiteSpace(filters.Search))
+            query = query.Where(transaction =>
+                (transaction.Description != null && transaction.Description.Contains(filters.Search)) ||
+                transaction.Category.Name.Contains(filters.Search) ||
+                transaction.BankAccount.Name.Contains(filters.Search)
+            );
+
+        switch (filters.Sort)
+        {
+            case TransactionFilterSort.DateAscending:
+                query = query.OrderBy(transaction => transaction.Date).ThenBy(transaction => transaction.Id);
+                break;
+            case TransactionFilterSort.DateDescending:
+                query = query.OrderByDescending(transaction => transaction.Date).ThenByDescending(transaction => transaction.Id);
+                break;
+            case TransactionFilterSort.AmountAscending:
+                query = query.OrderBy(transaction => transaction.Amount).ThenBy(transaction => transaction.Id);
+                break;
+            case TransactionFilterSort.AmountDescending:
+                query = query.OrderByDescending(transaction => transaction.Amount).ThenByDescending(transaction => transaction.Id);
+                break;
+        }
 
         if (filters.Type.HasValue)
             query = query.Where(transaction => transaction.Category.Type == filters.Type.Value);

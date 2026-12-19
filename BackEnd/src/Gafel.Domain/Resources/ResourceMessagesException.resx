@@ -300,4 +300,10 @@
   <data name="TRANSACTION_DATE_RANGE_EXCEEDS_ONE_YEAR" xml:space="preserve">
     <value>O período selecionado não pode ultrapassar um ano.</value>
   </data>
+  <data name="SEARCH_TEXT_TOO_LONG" xml:space="preserve">
+    <value>Texto de pesquisa deve ter no máximo 100 caracteres.</value>
+  </data>
+  <data name="SORT_INVALID" xml:space="preserve">
+    <value>A opção de ordenação é inválida.</value>
+  </data>
 </root>

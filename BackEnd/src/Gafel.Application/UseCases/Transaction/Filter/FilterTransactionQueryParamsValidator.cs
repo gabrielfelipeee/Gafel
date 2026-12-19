@@ -10,6 +10,11 @@ public class FilterTransactionQueryParamsValidator : PaginationQueryParamsValida
 {
     public FilterTransactionQueryParamsValidator()
     {
+        RuleFor(x => x.Search)
+            .MaximumLength(100)
+            .WithMessage(ResourceMessagesException.SEARCH_TEXT_TOO_LONG)
+            .When(x => x.Search is not null);
+
         RuleFor(x => x.EndDate)
             .GreaterThanOrEqualTo(x => x.StartDate!.Value)
             .WithMessage(ResourceMessagesException.TRANSACTION_END_DATE_BEFORE_START_DATE)
@@ -48,5 +53,9 @@ public class FilterTransactionQueryParamsValidator : PaginationQueryParamsValida
             .NotEqual(Guid.Empty)
             .WithMessage(ResourceMessagesException.ID_INVALID)
             .When(x => x.CategoryId.HasValue);
+
+        RuleFor(x => x.Sort)
+            .IsInEnum()
+            .WithMessage(ResourceMessagesException.SORT_INVALID);
     }
 }
