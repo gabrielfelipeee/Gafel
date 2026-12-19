@@ -18,6 +18,7 @@ using Gafel.Application.UseCases.Transaction.Create;
 using Gafel.Application.UseCases.Transaction.Delete;
 using Gafel.Application.UseCases.Transaction.Filter;
 using Gafel.Application.UseCases.Transaction.GetById;
+using Gafel.Application.UseCases.Transaction.Settle;
 using Gafel.Application.UseCases.Transaction.Update;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -59,6 +60,7 @@ public static class DependencyInjectionExtension
         services.AddScoped<ICreateTransactionUseCase, CreateTransactionUseCase>();
         services.AddScoped<IUpdateTransactionUseCase, UpdateTransactionUseCase>();
         services.AddScoped<IDeleteTransactionUseCase, DeleteTransactionUseCase>();
+        services.AddScoped<ISettleTransactionUseCase, SettleTransactionUseCase>();
     }
 
     private static void AddMapsterConfigurations() => MapsterConfigurations.Configure();

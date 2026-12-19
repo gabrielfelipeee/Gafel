@@ -1,5 +1,6 @@
 ﻿using Gafel.Application.UseCases.Shared.Responses;
 using Gafel.Application.UseCases.Transaction.Create;
+using Gafel.Application.UseCases.Transaction.Settle;
 using Gafel.Application.UseCases.Transaction.Delete;
 using Gafel.Application.UseCases.Transaction.Filter;
 using Gafel.Application.UseCases.Transaction.GetById;
@@ -63,6 +64,14 @@ public class TransactionsController : GafelController
     public async Task<IActionResult> Delete([FromRoute] Guid id, [FromServices] IDeleteTransactionUseCase useCase)
     {
         await useCase.Execute(id);
+
+        return NoContent();
+    }
+
+    [HttpPatch("{id}")]
+    public async Task<IActionResult> Settle([FromRoute] Guid id, [FromBody] SettleTransactionCommand request, [FromServices] ISettleTransactionUseCase useCase)
+    {
+        await useCase.Execute(transactionId: id, request: request);
 
         return NoContent();
     }
