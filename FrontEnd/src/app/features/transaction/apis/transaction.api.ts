@@ -47,4 +47,8 @@ export class TransactionApi {
   delete(id: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
+
+  settle(id: string, isSettled: boolean): Observable<void> {
+    return this.http.patch<void>(`${this.baseUrl}/${id}`, { isSettled });
+  }
 }

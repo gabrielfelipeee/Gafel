@@ -354,7 +354,27 @@ export class ListPage implements OnInit {
   }
 
   onToggleSettled(transaction: Transaction) {
-    transaction.isSettled = !transaction.isSettled;
+    const isSettled = !transaction.isSettled;
+
+    this.transactionApi.settle(transaction.id, isSettled).subscribe({
+      next: () => {
+        const type = transaction.category.type === CategoryType.Income ? 'receita' : 'despesa';
+        this.toastService.show(
+          'success',
+          'Status atualizado',
+          `A ${type} foi ${isSettled ? 'marcada como paga' : 'marcada como pendente'} com sucesso.`,
+        );
+
+        this.refreshService.trigger(REFRESH_KEYS.TRANSACTIONS);
+      },
+      error: (error: iErrorResponse) => {
+        this.apiErrorHandlerService.show(
+          error,
+          'Não foi possível atualizar o status',
+          'Ocorreu um erro ao atualizar o status do lançamento. Tente novamente em alguns instantes.',
+        );
+      },
+    });
   }
 
   async handleTransactionAction(event: ItemActionEvent<ActionButton, Transaction>) {

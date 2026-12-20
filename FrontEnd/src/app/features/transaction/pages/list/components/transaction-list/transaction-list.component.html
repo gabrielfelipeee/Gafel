@@ -98,8 +98,11 @@
           }
 
           <span class="truncate">
-            @if (category.type === CategoryType.Income) { {{ transaction.isSettled ? 'Recebido' : 'A
-            receber' }} } @else { {{ transaction.isSettled ? 'Pago' : 'A pagar' }} }
+            @if (category.type === CategoryType.Income) { 
+              {{ transaction.isSettled ? 'Recebido' : 'A receber' }} 
+            } @else { 
+              {{ transaction.isSettled ? 'Pago' : 'A pagar' }} 
+            }
           </span>
         </button>
       </td>
