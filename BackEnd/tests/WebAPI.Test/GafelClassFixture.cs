@@ -28,6 +28,13 @@ public class GafelClassFixture(CustomWebApplicationFactory factory) : IClassFixt
         return await _httpClient.PutAsJsonAsync(method, request);
     }
 
+    protected async Task<HttpResponseMessage> DoPatch(string method, object request, string? token = null)
+    {
+        AuthorizeRequest(token);
+
+        return await _httpClient.PatchAsJsonAsync(method, request);
+    }
+
     protected async Task<HttpResponseMessage> DoDelete(string method, string? token = null)
     {
         AuthorizeRequest(token);
