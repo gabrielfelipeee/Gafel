@@ -13,16 +13,16 @@ public class CategoryRepository(GafelDbContext context) : ICategoryReadOnlyRepos
     async Task<Category?> ICategoryReadOnlyRepository.GetById(Person person, Guid categoryId)
         => await _context.Categories
             .AsNoTracking()
-            .FirstOrDefaultAsync(category => category.IsActive && category.PersonId == person.Id && category.Id == categoryId);
+            .FirstOrDefaultAsync(category => category.PersonId == person.Id && category.Id == categoryId);
 
     public async Task<bool> ExistActiveCategoryWithId(Person person, Guid categoryId)
-        => await _context.Categories.AsNoTracking().AnyAsync(category => category.IsActive && category.PersonId == person.Id && category.Id == categoryId);
+        => await _context.Categories.AsNoTracking().AnyAsync(category => category.PersonId == person.Id && category.Id == categoryId);
 
     public async Task<(IList<Category> categories, int total)> Filter(Person person, FilterCategoryQueryParams filters)
     {
         IQueryable<Category> query = _context.Categories
             .AsNoTracking()
-            .Where(category => category.IsActive && category.PersonId == person.Id)
+            .Where(category => category.PersonId == person.Id)
             .OrderBy(x => x.Id);
 
         if (filters.Type.HasValue)
@@ -54,7 +54,7 @@ public class CategoryRepository(GafelDbContext context) : ICategoryReadOnlyRepos
 
     // Update
     async Task<Category?> ICategoryUpdateOnlyRepository.GetById(Person person, Guid categoryId)
-        => await _context.Categories.FirstOrDefaultAsync(category => category.IsActive && category.PersonId == person.Id && category.Id == categoryId);
+        => await _context.Categories.FirstOrDefaultAsync(category => category.PersonId == person.Id && category.Id == categoryId);
 
     public void Update(Category category) => _context.Categories.Update(category);
 }

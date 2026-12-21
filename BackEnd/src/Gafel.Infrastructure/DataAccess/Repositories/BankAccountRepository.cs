@@ -12,18 +12,18 @@ public class BankAccountRepository(GafelDbContext context) : IBankAccountReadOnl
     // Read
     async Task<BankAccount?> IBankAccountReadOnlyRepository.GetById(Person person, Guid bankAccountId) => await _context.BankAccounts
         .AsNoTracking()
-        .FirstOrDefaultAsync(bankAccount => bankAccount.IsActive && bankAccount.PersonId == person.Id && bankAccount.Id == bankAccountId);
+        .FirstOrDefaultAsync(bankAccount => bankAccount.PersonId == person.Id && bankAccount.Id == bankAccountId);
 
     public async Task<bool> ExistActiveBankAccountWithId(Person person, Guid bankAccountId)
         => await _context.BankAccounts
         .AsNoTracking()
-        .AnyAsync(bankAccount => bankAccount.IsActive && bankAccount.PersonId == person.Id && bankAccount.Id == bankAccountId);
+        .AnyAsync(bankAccount => bankAccount.PersonId == person.Id && bankAccount.Id == bankAccountId);
 
     public async Task<(IList<BankAccount> bankAccounts, int total)> Filter(Person person, FilterBankAccountQueryParams filters)
     {
         IQueryable<BankAccount> query = _context.BankAccounts
             .AsNoTracking()
-            .Where(bankAccount => bankAccount.IsActive && bankAccount.PersonId == person.Id)
+            .Where(bankAccount => bankAccount.PersonId == person.Id)
             .OrderBy(x => x.Id);
 
         if (filters.Type.HasValue)
@@ -57,7 +57,7 @@ public class BankAccountRepository(GafelDbContext context) : IBankAccountReadOnl
 
     // Update
     async Task<BankAccount?> IBankAccountUpdateOnlyRepository.GetById(Person person, Guid bankAccountId)
-        => await _context.BankAccounts.FirstOrDefaultAsync(bankAccount => bankAccount.IsActive && bankAccount.PersonId == person.Id && bankAccount.Id == bankAccountId);
+        => await _context.BankAccounts.FirstOrDefaultAsync(bankAccount => bankAccount.PersonId == person.Id && bankAccount.Id == bankAccountId);
 
     public void Update(BankAccount bankAccount) => _context.BankAccounts.Update(bankAccount);
 }

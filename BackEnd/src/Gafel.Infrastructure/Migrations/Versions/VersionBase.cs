@@ -8,7 +8,6 @@ public abstract class VersionBase : ForwardOnlyMigration
     protected ICreateTableColumnOptionOrWithColumnSyntax CreateTableWithDefaults(string tableName)
     {
         return Create.Table(tableName)
-            .WithColumn("id").AsGuid().PrimaryKey()
-            .WithColumn("is_active").AsBoolean().NotNullable();
+            .WithColumn("id").AsGuid().PrimaryKey();
     }
 }
