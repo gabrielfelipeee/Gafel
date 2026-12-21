@@ -16,24 +16,25 @@ public class TransactionRepository(GafelDbContext context) : ITransactionReadOnl
             .AsNoTracking()
             .Include(x => x.BankAccount)
             .Include(x => x.Category)
-            .FirstOrDefaultAsync(transaction => transaction.PersonId == person.Id && transaction.Id == transactionId);
+            .FirstOrDefaultAsync(transaction => transaction.DeletedAt == null && transaction.PersonId == person.Id && transaction.Id == transactionId);
 
     async Task<IList<Transaction>> ITransactionReadOnlyRepository.GetByIds(Person person, IList<Guid> transactionIds)
         => await _context.Transactions
             .AsNoTracking()
-            .Where(transaction => transaction.PersonId == person.Id && transactionIds.Contains(transaction.Id))
+            .Where(transaction => transaction.DeletedAt == null && transaction.PersonId == person.Id && transactionIds.Contains(transaction.Id))
             .ToListAsync();
 
     public async Task<bool> ExistActiveTransactionWithId(Person person, Guid transactionId)
         => await _context.Transactions
             .AsNoTracking()
-            .AnyAsync(transaction => transaction.PersonId == person.Id && transaction.Id == transactionId);
+            .AnyAsync(transaction => transaction.DeletedAt == null && transaction.PersonId == person.Id && transaction.Id == transactionId);
 
     public async Task<(IList<Transaction> transactions, int total)> Filter(Person person, FilterTransactionQueryParams filters)
     {
         IQueryable<Transaction> query = _context.Transactions
             .AsNoTracking()
             .Where(transaction =>
+                transaction.DeletedAt == null &&
                 transaction.PersonId == person.Id &&
                 transaction.Date >= filters.StartDate &&
                 transaction.Date <= filters.EndDate
@@ -104,7 +105,7 @@ public class TransactionRepository(GafelDbContext context) : ITransactionReadOnl
 
     // Update
     async Task<Transaction?> ITransactionUpdateOnlyRepository.GetById(Person person, Guid transactionId)
-       => await _context.Transactions.FirstOrDefaultAsync(transaction => transaction.PersonId == person.Id && transaction.Id == transactionId);
+       => await _context.Transactions.FirstOrDefaultAsync(transaction => transaction.DeletedAt == null && transaction.PersonId == person.Id && transaction.Id == transactionId);
 
     public void Update(Transaction transaction) => _context.Transactions.Update(transaction);
 }

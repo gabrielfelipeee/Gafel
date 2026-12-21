@@ -1,6 +1,8 @@
-﻿namespace Gafel.Domain.Entities;
+﻿using Gafel.Domain.Interfaces;
 
-public class Transaction : EntityBase
+namespace Gafel.Domain.Entities;
+
+public class Transaction : EntityBase, ISoftDeletable
 {
     public string? Description { get; set; }
     public DateOnly Date { get; set; }
@@ -14,4 +16,7 @@ public class Transaction : EntityBase
 
     public virtual BankAccount BankAccount { get; set; } = default!;
     public virtual Category Category { get; set; } = default!;
+
+    // Soft Delete
+    public DateTimeOffset? DeletedAt { get; set; }
 }

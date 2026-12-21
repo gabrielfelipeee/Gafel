@@ -12,6 +12,7 @@ public class Version0000006 : VersionBase
             .WithColumn("date").AsDate().NotNullable()
             .WithColumn("amount").AsDecimal(18, 2).NotNullable()
             .WithColumn("is_settled").AsBoolean().NotNullable()
+            .WithColumn("deleted_at").AsDateTimeOffset().Nullable()
 
             .WithColumn("person_id").AsGuid().NotNullable()
                 .ForeignKey("fk_transactions_people_id", DatabaseTables.PEOPLE, "id")
