@@ -1,9 +1,11 @@
-﻿using Gafel.Application.UseCases.Shared.Responses;
+﻿using Gafel.Application.UseCases.Shared.Commands;
+using Gafel.Application.UseCases.Shared.Responses;
+using Gafel.Application.UseCases.Transaction.BatchDelete;
 using Gafel.Application.UseCases.Transaction.Create;
-using Gafel.Application.UseCases.Transaction.Settle;
 using Gafel.Application.UseCases.Transaction.Delete;
 using Gafel.Application.UseCases.Transaction.Filter;
 using Gafel.Application.UseCases.Transaction.GetById;
+using Gafel.Application.UseCases.Transaction.Settle;
 using Gafel.Application.UseCases.Transaction.Shared.Commands;
 using Gafel.Application.UseCases.Transaction.Shared.Responses;
 using Gafel.Application.UseCases.Transaction.Update;
@@ -68,7 +70,25 @@ public class TransactionsController : GafelController
         return NoContent();
     }
 
+
+    [HttpPost("batch-delete")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(BatchDeleteResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> BatchDelete([FromBody] BatchDeleteCommand request, [FromServices] IBatchDeleteTransactionUseCase useCase)
+    {
+        var result = await useCase.Execute(request);
+
+        if (result is not null)
+            return Ok(result);
+
+        return NoContent();
+    }
+
     [HttpPatch("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Settle([FromRoute] Guid id, [FromBody] SettleTransactionCommand request, [FromServices] ISettleTransactionUseCase useCase)
     {
         await useCase.Execute(transactionId: id, request: request);

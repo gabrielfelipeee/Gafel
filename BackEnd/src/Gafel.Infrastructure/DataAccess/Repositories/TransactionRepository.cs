@@ -18,6 +18,12 @@ public class TransactionRepository(GafelDbContext context) : ITransactionReadOnl
             .Include(x => x.Category)
             .FirstOrDefaultAsync(transaction => transaction.IsActive && transaction.PersonId == person.Id && transaction.Id == transactionId);
 
+    async Task<IList<Transaction>> ITransactionReadOnlyRepository.GetByIds(Person person, IList<Guid> transactionIds)
+        => await _context.Transactions
+            .AsNoTracking()
+            .Where(transaction => transaction.IsActive && transaction.PersonId == person.Id && transactionIds.Contains(transaction.Id))
+            .ToListAsync();
+
     public async Task<bool> ExistActiveTransactionWithId(Person person, Guid transactionId)
         => await _context.Transactions
             .AsNoTracking()
@@ -94,6 +100,8 @@ public class TransactionRepository(GafelDbContext context) : ITransactionReadOnl
         _context.Transactions.Remove(transaction!);
     }
 
+    public async Task DeleteRange(IList<Guid> transactionIds) =>
+        await _context.Transactions.Where(transaction => transactionIds.Contains(transaction.Id)).ExecuteDeleteAsync();
 
     // Update
     async Task<Transaction?> ITransactionUpdateOnlyRepository.GetById(Person person, Guid transactionId)

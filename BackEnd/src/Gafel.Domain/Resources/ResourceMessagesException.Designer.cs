@@ -250,11 +250,47 @@ namespace Gafel.Domain.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to ID não pode ser um GUID vazio..
+        /// </summary>
+        public static string GUID_EMPTY {
+            get {
+                return ResourceManager.GetString("GUID_EMPTY", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Id Inválido..
         /// </summary>
         public static string ID_INVALID {
             get {
                 return ResourceManager.GetString("ID_INVALID", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A lista não pode conter mais de 100 IDs..
+        /// </summary>
+        public static string IDS_MAX_ITEMS {
+            get {
+                return ResourceManager.GetString("IDS_MAX_ITEMS", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nenhum registro foi encontrado para os IDs informados..
+        /// </summary>
+        public static string IDS_NOT_FOUND {
+            get {
+                return ResourceManager.GetString("IDS_NOT_FOUND", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Informe ao menos um ID..
+        /// </summary>
+        public static string IDS_REQUIRED {
+            get {
+                return ResourceManager.GetString("IDS_REQUIRED", resourceCulture);
             }
         }
         
@@ -309,6 +345,15 @@ namespace Gafel.Domain.Resources {
         public static string PAGINATION_OFFSET_REQUIRED {
             get {
                 return ResourceManager.GetString("PAGINATION_OFFSET_REQUIRED", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Alguns IDs não foram encontrados e os demais foram excluídos..
+        /// </summary>
+        public static string PARTIAL_IDS_NOT_FOUND {
+            get {
+                return ResourceManager.GetString("PARTIAL_IDS_NOT_FOUND", resourceCulture);
             }
         }
         
