@@ -155,13 +155,13 @@ export class ListPage implements OnInit {
     });
   }
   private async deleteBankAccount(bankAccount: BankAccount) {
-    const confirm = await this.confirmationModalService.show({
+    const result = await this.confirmationModalService.show({
       title: 'Excluir conta bancária',
       message: `Deseja realmente excluir "${bankAccount.name}"? Essa ação não poderá ser desfeita.`,
       type: 'danger',
     });
 
-    if (!confirm) return;
+    if (!result.confirmed) return;
 
     this.bankAccountApi.delete(bankAccount.id).subscribe({
       next: () => {

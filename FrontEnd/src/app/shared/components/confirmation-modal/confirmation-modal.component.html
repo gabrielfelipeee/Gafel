@@ -1,7 +1,7 @@
 <div class="relative w-[95vw] max-w-lg rounded-2xl bg-base-200 shadow-xl">
   <app-icon-button icon="heroXMark" class="absolute right-3 top-3" (clicked)="close(false)" />
 
-  <div class="p-6">
+  <div class="flex flex-col gap-4 p-6">
     <div class="flex items-start gap-4">
       <span
         class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl"
@@ -17,7 +17,27 @@
       </div>
     </div>
 
-    <div class="mt-8 flex items-center justify-end gap-3 pt-2 border-t border-base">
+    @if(data.checkbox) {
+    <div class="flex items-center gap-2">
+      <input
+        type="checkbox"
+        class="checkbox checkbox-sm"
+        [class.checkbox-error]="data.type === 'danger'"
+        id="permanentDelete"
+        [(ngModel)]="checkboxChecked"
+      />
+      <label for="permanentDelete" class="cursor-pointer"> {{data.checkbox.label}} </label>
+
+      <div
+        class="flex items-center justify-center tooltip tooltip-right"
+        [attr.data-tip]="data.checkbox.tooltip"
+      >
+        <ng-icon name="heroQuestionMarkCircle" size="18" class="cursor-help" />
+      </div>
+    </div>
+    }
+
+    <div class="mt-4 flex items-center justify-end gap-3 pt-2 border-t border-base">
       @if(data.type === 'danger' || data.type === 'warning') {
       <button class="btn btn-ghost min-w-28 text-base" (click)="close(false)">
         {{ data.cancelText || 'Cancelar' }}

@@ -182,13 +182,13 @@ export class CategoryListPage implements OnInit {
     });
   }
   private async deleteCategory(category: Category) {
-    const confirm = await this.confirmationModalService.show({
+    const result = await this.confirmationModalService.show({
       title: 'Excluir categoria',
       message: `Deseja realmente excluir "${category.name}"? Essa ação não poderá ser desfeita.`,
       type: 'danger',
     });
 
-    if (!confirm) return;
+    if (!result.confirmed) return;
 
     this.categoryApi.delete(category.id).subscribe({
       next: () => {

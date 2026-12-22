@@ -6,16 +6,19 @@ import {
   heroExclamationTriangle,
   heroInformationCircle,
   heroPlus,
+  heroQuestionMarkCircle,
   heroTrash,
   heroXMark,
 } from '@ng-icons/heroicons/outline';
 import { IconButtonComponent } from '../icon-button/icon-button.component';
-import { iConfirmationDialogData } from '@shared/interfaces/confirmation-dialog-data.interface';
+import { ConfirmationDialogData } from '@shared/interfaces/confirmation-dialog-data.interface';
+import { FormsModule } from '@angular/forms';
+import { ConfirmationDialogResult } from '@shared/interfaces/confirmation-dialog-result.interface';
 
 @Component({
   selector: 'app-confirmation-modal',
   templateUrl: './confirmation-modal.component.html',
-  imports: [IconButtonComponent, NgIcon],
+  imports: [IconButtonComponent, NgIcon, FormsModule],
   providers: [
     provideIcons({
       heroXMark,
@@ -24,12 +27,15 @@ import { iConfirmationDialogData } from '@shared/interfaces/confirmation-dialog-
       heroPlus,
       heroTrash,
       heroCheckCircle,
+      heroQuestionMarkCircle,
     }),
   ],
 })
 export class ConfirmationModalComponent {
-  readonly data = inject<iConfirmationDialogData>(DIALOG_DATA);
-  private dialogRef = inject<DialogRef<boolean>>(DialogRef<boolean>);
+  readonly data = inject<ConfirmationDialogData>(DIALOG_DATA);
+  private readonly dialogRef = inject<DialogRef<ConfirmationDialogResult>>(DialogRef);
+
+  checkboxChecked = false;
 
   private readonly configs = {
     danger: {
@@ -62,7 +68,10 @@ export class ConfirmationModalComponent {
   } as const;
   readonly config = this.configs[this.data.type];
 
-  close(confirm: boolean) {
-    this.dialogRef.close(confirm);
+  close(confirmed: boolean): void {
+    this.dialogRef.close({
+      confirmed,
+      checkboxChecked: this.data.checkbox ? this.checkboxChecked : false,
+    });
   }
 }
