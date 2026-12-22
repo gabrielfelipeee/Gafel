@@ -15,20 +15,22 @@ public class BatchDeleteTransactionUseCase : IBatchDeleteTransactionUseCase
 {
     private readonly ICurrentUser _currentUser;
     private readonly IPersonReadOnlyRepository _personReadOnlyRepository;
-    private readonly ITransactionReadOnlyRepository _transactionReadOnlyRepository;
+    private readonly ITransactionUpdateOnlyRepository _transactionUpdateOnlyRepository;
     private readonly ITransactionWriteOnlyRepository _transactionWriteOnlyRepository;
+    private readonly IUnitOfWork _unitOfWork;
 
     public BatchDeleteTransactionUseCase(
         ICurrentUser currentUser,
         IPersonReadOnlyRepository personReadOnlyRepository,
-        ITransactionReadOnlyRepository transactionReadOnlyRepository,
+        ITransactionUpdateOnlyRepository transactionUpdateOnlyRepository,
         ITransactionWriteOnlyRepository transactionWriteOnlyRepository,
         IUnitOfWork unitOfWork)
     {
         _currentUser = currentUser;
         _personReadOnlyRepository = personReadOnlyRepository;
-        _transactionReadOnlyRepository = transactionReadOnlyRepository;
+        _transactionUpdateOnlyRepository = transactionUpdateOnlyRepository;
         _transactionWriteOnlyRepository = transactionWriteOnlyRepository;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<BatchDeleteResponse?> Execute(BatchDeleteCommand request)
@@ -40,13 +42,25 @@ public class BatchDeleteTransactionUseCase : IBatchDeleteTransactionUseCase
 
         var ids = request.Ids.Distinct().ToArray();
 
-        var transactions = await _transactionReadOnlyRepository.GetByIds(person, ids);
+        var transactions = await _transactionUpdateOnlyRepository.GetByIds(person, ids);
         if (transactions.Count == 0)
             throw new NotFoundException(ResourceMessagesException.IDS_NOT_FOUND);
 
         var notFoundIds = ids.Except(transactions.Select(x => x.Id)).ToArray();
 
-        await _transactionWriteOnlyRepository.DeleteRange(transactionIds: [.. transactions.Select(transaction => transaction.Id)]);
+        if (request.SoftDelete)
+        {
+            DateTimeOffset deleteAt = DateTimeOffset.UtcNow;
+            foreach (var transaction in transactions)
+                transaction.DeletedAt = deleteAt;
+
+            _transactionUpdateOnlyRepository.UpdateRange(transactions);
+        }
+        else
+        {
+            _transactionWriteOnlyRepository.DeleteRange(transactions);
+        }
+        await _unitOfWork.SaveChangesAsync();
 
         return notFoundIds.Length == 0
             ? null
