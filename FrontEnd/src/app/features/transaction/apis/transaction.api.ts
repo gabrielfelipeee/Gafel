@@ -44,8 +44,10 @@ export class TransactionApi {
     return this.http.get<PagedResponse<Transaction>>(this.baseUrl, { params });
   }
 
-  delete(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  delete(id: string, softDelete = true): Observable<void> {
+    const params = new HttpParams().set('softDelete', softDelete);
+
+    return this.http.delete<void>(`${this.baseUrl}/${id}`, { params });
   }
 
   settle(id: string, isSettled: boolean): Observable<void> {

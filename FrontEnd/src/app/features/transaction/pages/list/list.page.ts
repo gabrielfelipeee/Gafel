@@ -397,13 +397,18 @@ export class ListPage implements OnInit {
   private async deleteTransaction(transaction: Transaction) {
     const result = await this.confirmationModalService.show({
       title: 'Excluir lançamento',
-      message: `Deseja realmente excluir o lançamento? Essa ação não poderá ser desfeita.`,
+      message: 'Tem certeza de que deseja excluir este lançamento?',
       type: 'danger',
+      checkbox: {
+        label: 'Excluir permanentemente',
+        tooltip:
+          'Se marcado, será excluído definitivamente. Caso contrário, poderá ser restaurado pela lixeira.',
+      },
     });
 
     if (!result.confirmed) return;
 
-    this.transactionApi.delete(transaction.id).subscribe({
+    this.transactionApi.delete(transaction.id, !result.checkboxChecked).subscribe({
       next: () => {
         this.toastService.show(
           'success',
