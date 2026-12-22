@@ -12,4 +12,7 @@ public class TransactionUpdateOnlyRepositoryBuilder
 
     public void GetById(Gafel.Domain.Entities.Person person, Gafel.Domain.Entities.Transaction transaction)
         => _repository.Setup(repository => repository.GetById(person, transaction.Id)).ReturnsAsync(transaction);
+
+    public void GetByIds(Gafel.Domain.Entities.Person person, IList<Gafel.Domain.Entities.Transaction> transactions)
+        => _repository.Setup(repository => repository.GetByIds(person, It.IsAny<IList<Guid>>())).ReturnsAsync(transactions);
 }
