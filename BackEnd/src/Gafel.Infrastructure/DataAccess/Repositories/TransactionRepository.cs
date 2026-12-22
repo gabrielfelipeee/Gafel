@@ -84,6 +84,43 @@ public class TransactionRepository(GafelDbContext context) : ITransactionReadOnl
         return (await query.ToListAsync(), total);
     }
 
+    public async Task<(IList<Transaction> transactions, int total)> FilterDeleted(Person person, FilterDeletedTransactionQueryParams filters)
+    {
+        IQueryable<Transaction> query = _context.Transactions
+            .AsNoTracking()
+            .Where(transaction => transaction.DeletedAt.HasValue && transaction.PersonId == person.Id)
+            .Include(x => x.BankAccount)
+            .Include(x => x.Category);
+
+        if (!string.IsNullOrWhiteSpace(filters.Search))
+            query = query.Where(transaction =>
+                (transaction.Description != null && transaction.Description.Contains(filters.Search)) ||
+                transaction.Category.Name.Contains(filters.Search) ||
+                transaction.BankAccount.Name.Contains(filters.Search)
+            );
+
+        if (filters.Type.HasValue)
+            query = query.Where(transaction => transaction.Category.Type == filters.Type.Value);
+
+        if (filters.StartDate.HasValue)
+        {
+            var startDate = new DateTimeOffset(filters.StartDate.Value.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+            query = query.Where(transaction => transaction.DeletedAt >= startDate);
+        }
+
+        if (filters.EndDate.HasValue)
+        {
+            var endDate = new DateTimeOffset(filters.EndDate.Value.AddDays(1).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+            query = query.Where(transaction => transaction.DeletedAt < endDate);
+        }
+
+        int total = await query.CountAsync();
+
+        query = query.Skip(filters.Offset).Take(filters.Limit);
+
+        return (await query.ToListAsync(), total);
+    }
+
 
     // Write
     public async Task Add(Transaction transaction) => await _context.Transactions.AddAsync(transaction);

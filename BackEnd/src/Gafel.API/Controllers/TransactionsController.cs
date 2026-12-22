@@ -4,6 +4,7 @@ using Gafel.Application.UseCases.Transaction.BatchDelete;
 using Gafel.Application.UseCases.Transaction.Create;
 using Gafel.Application.UseCases.Transaction.Delete;
 using Gafel.Application.UseCases.Transaction.Filter;
+using Gafel.Application.UseCases.Transaction.FilterDeleted;
 using Gafel.Application.UseCases.Transaction.GetById;
 using Gafel.Application.UseCases.Transaction.Settle;
 using Gafel.Application.UseCases.Transaction.Shared.Commands;
@@ -84,6 +85,16 @@ public class TransactionsController : GafelController
             return Ok(result);
 
         return NoContent();
+    }
+
+    [HttpGet("trash")]
+    [ProducesResponseType(typeof(PaginationResponse<DeletedTransactionResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> FilterDeleted([FromQuery] FilterDeletedTransactionQueryParams queryParams, [FromServices] IFilterDeletedTransactionUseCase useCase)
+    {
+        var result = await useCase.Execute(queryParams);
+
+        return Ok(result);
     }
 
     [HttpPatch("{id}")]
