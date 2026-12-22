@@ -20,6 +20,7 @@ import {
   heroSquares2x2,
   heroTrash,
   heroWallet,
+  heroXMark,
 } from '@ng-icons/heroicons/outline';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
@@ -63,7 +64,7 @@ import { SelectOption } from '@shared/interfaces/select-option.interface';
 import { BankAccountApi } from '@shared/apis/bank-account.api';
 import { BankAccountTypeInfo } from '@shared/enums/bank-account-type.enum';
 import { FilterTransactionForm } from '@features/transaction/interfaces/filter-form.interface';
-import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { debounceTime, distinctUntilChanged, finalize } from 'rxjs';
 import { CategoryApi } from '@shared/apis/category.api';
 import { Category } from '@shared/interfaces/category.interface';
 import { CustomInputComponent } from '@shared/components/custom-input/custom-input.component';
@@ -116,6 +117,7 @@ import { TransactionFilterSort } from '@features/transaction/enums/transaction-f
       faSolidBrazilianRealSign,
       heroArrowsUpDown,
       heroArrowPath,
+      heroXMark,
     }),
   ],
 })
@@ -212,6 +214,7 @@ export class ListPage implements OnInit {
   readonly categoryOptions = signal<SelectOption<string>[]>([]);
 
   readonly selectedTransactionIds = new Set<string>();
+  readonly isDeletingSelected = signal(false);
 
   readonly filterForm = this.formBuilder.group<FilterTransactionForm>(
     {
@@ -299,6 +302,11 @@ export class ListPage implements OnInit {
 
   onViewModeChange(mode: ViewMode): void {
     this.viewMode.set(mode);
+
+    const transactionIds = new Set(this.response().items.map(transaction => transaction.id));
+    this.selectedTransactionIds.forEach(id => {
+      if (!transactionIds.has(id)) this.selectedTransactionIds.delete(id);
+    });
   }
 
   // region Filtros
@@ -351,6 +359,84 @@ export class ListPage implements OnInit {
     if (selected)
       this.response().items.forEach(transaction => this.selectedTransactionIds.add(transaction.id));
     else this.selectedTransactionIds.clear();
+  }
+  clearTransactionSelection(): void {
+    this.selectedTransactionIds.clear();
+  }
+
+  async deleteSelectedTransactions(): Promise<void> {
+    const ids = [...this.selectedTransactionIds];
+    const count = ids.length;
+
+    if (count === 0) return;
+
+    if (count > 100) {
+      this.toastService.show(
+        'warning',
+        'Limite de exclusão em lote',
+        'Selecione no máximo 100 lançamentos por vez.',
+      );
+      return;
+    }
+
+    const transactionLabel = count === 1 ? 'lançamento' : 'lançamentos';
+
+    const result = await this.confirmationModalService.show({
+      title: count === 1 ? 'Excluir lançamento selecionado' : 'Excluir lançamentos selecionados',
+      message: `Tem certeza de que deseja excluir ${count} ${transactionLabel}?`,
+      type: 'danger',
+      checkbox: {
+        label: 'Excluir permanentemente',
+        tooltip:
+          'Se marcado, serão excluídos definitivamente. Caso contrário, poderão ser restaurados pela lixeira.',
+      },
+    });
+    if (!result.confirmed) return;
+
+    this.isDeletingSelected.set(true);
+    this.transactionApi
+      .batchDelete(ids, !result.checkboxChecked)
+      .pipe(finalize(() => this.isDeletingSelected.set(false)))
+      .subscribe({
+        next: response => {
+          this.selectedTransactionIds.clear();
+
+          if (response?.idsNotFound.length) {
+            const deletedCount = count - response.idsNotFound.length;
+
+            const deletedMessage =
+              deletedCount === 1
+                ? '1 lançamento excluído'
+                : `${deletedCount} lançamentos excluídos`;
+
+            const notFoundMessage =
+              response.idsNotFound.length === 1
+                ? '1 não foi encontrado'
+                : `${response.idsNotFound.length} não foram encontrados`;
+
+            this.toastService.show(
+              'warning',
+              'Exclusão parcialmente concluída',
+              `${deletedMessage}. ${notFoundMessage}.`,
+            );
+          } else {
+            this.toastService.show(
+              'success',
+              count === 1 ? 'Lançamento excluído' : 'Lançamentos excluídos',
+              `${count} ${transactionLabel} excluído${count === 1 ? '' : 's'} com sucesso.`,
+            );
+          }
+
+          this.refreshService.trigger(REFRESH_KEYS.TRANSACTIONS);
+        },
+        error: (error: iErrorResponse) => {
+          this.apiErrorHandlerService.show(
+            error,
+            'Não foi possível excluir os lançamentos',
+            'Tivemos um problema ao excluir os lançamentos. Tente novamente em alguns instantes.',
+          );
+        },
+      });
   }
 
   onToggleSettled(transaction: Transaction) {

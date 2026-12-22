@@ -136,7 +136,28 @@
   (action)="handleTransactionAction($event)"
   (toggleSettled)="onToggleSettled($event)"
 />
-} @else {
+} @else { @if (selectedTransactionIds.size > 0) {
+<div class="flex items-center gap-4 mb-4 flex-wrap">
+  <span class="font-semibold"> {{ selectedTransactionIds.size }} selecionado(s) </span>
+
+  <div class="flex items-center gap-2 ml-auto">
+    @if(!isDeletingSelected()) {
+    <app-button icon="heroXMark" [variant]="'default'" (clicked)="clearTransactionSelection()">
+      Limpar seleção
+    </app-button>
+    }
+    <app-button
+      icon="heroTrash"
+      [variant]="'error'"
+      [isLoading]="isDeletingSelected()"
+      (clicked)="deleteSelectedTransactions()"
+    >
+      Excluir selecionados
+    </app-button>
+  </div>
+</div>
+}
+
 <app-transaction-list
   [transactions]="response().items"
   [isLoading]="isLoading()"

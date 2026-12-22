@@ -5,6 +5,7 @@ import { environment } from '../../../../environments/environment.development';
 import { PagedResponse } from '@shared/interfaces/paged-response.interface';
 import { Transaction } from '../interfaces/transaction.interface';
 import { TransactionFilters } from '../interfaces/transaction-filters.interface';
+import { BatchDeleteResponse } from '@shared/interfaces/batch-delete-response.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -48,6 +49,13 @@ export class TransactionApi {
     const params = new HttpParams().set('softDelete', softDelete);
 
     return this.http.delete<void>(`${this.baseUrl}/${id}`, { params });
+  }
+
+  batchDelete(ids: string[], softDelete = true): Observable<BatchDeleteResponse | null> {
+    return this.http.post<BatchDeleteResponse | null>(`${this.baseUrl}/batch-delete`, {
+      ids,
+      softDelete,
+    });
   }
 
   settle(id: string, isSettled: boolean): Observable<void> {
