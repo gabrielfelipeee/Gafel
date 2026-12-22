@@ -3,6 +3,6 @@
 public interface ITransactionWriteOnlyRepository
 {
     Task Add(Entities.Transaction transaction);
-    Task Delete(Guid transactionId);
+    void Delete(Entities.Transaction transaction);
     void DeleteRange(IList<Entities.Transaction> transactions);
 }

@@ -88,13 +88,10 @@ public class TransactionRepository(GafelDbContext context) : ITransactionReadOnl
     // Write
     public async Task Add(Transaction transaction) => await _context.Transactions.AddAsync(transaction);
 
-    public async Task Delete(Guid transactionId)
-    {
-        var transaction = await _context.Transactions.FindAsync(transactionId);
-        _context.Transactions.Remove(transaction!);
-    }
+    public void Delete(Transaction transaction) => _context.Transactions.Remove(transaction);
 
     public void DeleteRange(IList<Transaction> transactions) => _context.Transactions.RemoveRange(transactions);
+
 
     // Update
     async Task<Transaction?> ITransactionUpdateOnlyRepository.GetById(Person person, Guid transactionId)

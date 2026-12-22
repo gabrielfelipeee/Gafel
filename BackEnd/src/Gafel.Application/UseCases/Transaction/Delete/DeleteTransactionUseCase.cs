@@ -11,33 +11,42 @@ public class DeleteTransactionUseCase : IDeleteTransactionUseCase
 {
     private readonly ICurrentUser _currentUser;
     private readonly IPersonReadOnlyRepository _personReadOnlyRepository;
-    private readonly ITransactionReadOnlyRepository _transactionReadOnlyRepository;
+    private readonly ITransactionUpdateOnlyRepository _transactionUpdateOnlyRepository;
     private readonly ITransactionWriteOnlyRepository _transactionWriteOnlyRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     public DeleteTransactionUseCase(
         ICurrentUser currentUser,
         IPersonReadOnlyRepository personReadOnlyRepository,
-        ITransactionReadOnlyRepository transactionReadOnlyRepository,
+        ITransactionUpdateOnlyRepository transactionUpdateOnlyRepository,
         ITransactionWriteOnlyRepository transactionWriteOnlyRepository,
         IUnitOfWork unitOfWork)
     {
         _currentUser = currentUser;
         _personReadOnlyRepository = personReadOnlyRepository;
-        _transactionReadOnlyRepository = transactionReadOnlyRepository;
+        _transactionUpdateOnlyRepository = transactionUpdateOnlyRepository;
         _transactionWriteOnlyRepository = transactionWriteOnlyRepository;
         _unitOfWork = unitOfWork;
     }
 
-    public async Task Execute(Guid transactionId)
+    public async Task Execute(Guid transactionId, bool softDelete)
     {
         var currentUser = _currentUser.CurrentUser();
         var person = await _personReadOnlyRepository.GetByUserId(currentUser.Id) ?? throw new PersonNotFoundException();
 
-        if (!await _transactionReadOnlyRepository.ExistActiveTransactionWithId(person: person, transactionId: transactionId))
-            throw new NotFoundException(ResourceMessagesException.TRANSACTION_NOT_FOUND);
+        var transaction = await _transactionUpdateOnlyRepository.GetById(person, transactionId)
+            ?? throw new NotFoundException(ResourceMessagesException.TRANSACTION_NOT_FOUND);
 
-        await _transactionWriteOnlyRepository.Delete(transactionId);
+        if (softDelete)
+        {
+            transaction.DeletedAt = DateTimeOffset.UtcNow;
+            _transactionUpdateOnlyRepository.Update(transaction);
+        }
+        else
+        {
+            _transactionWriteOnlyRepository.Delete(transaction);
+        }
+
         await _unitOfWork.SaveChangesAsync();
     }
 }

@@ -63,9 +63,9 @@ public class TransactionsController : GafelController
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Delete([FromRoute] Guid id, [FromServices] IDeleteTransactionUseCase useCase)
+    public async Task<IActionResult> Delete([FromServices] IDeleteTransactionUseCase useCase, [FromRoute] Guid id, [FromQuery] bool softDelete = true)
     {
-        await useCase.Execute(id);
+        await useCase.Execute(id, softDelete);
 
         return NoContent();
     }

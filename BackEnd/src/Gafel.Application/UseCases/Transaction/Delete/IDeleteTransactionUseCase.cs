@@ -2,5 +2,5 @@
 
 public interface IDeleteTransactionUseCase
 {
-    Task Execute(Guid transactionId);
+    Task Execute(Guid transactionId, bool softDelete);
 }

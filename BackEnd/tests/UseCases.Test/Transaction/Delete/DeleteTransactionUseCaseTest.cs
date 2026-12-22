@@ -27,7 +27,7 @@ public class DeleteTransactionUseCaseTest
         var useCase = CreateUseCase(user: user, person: person, transaction: transaction);
 
         //Act 
-        async Task act() => await useCase.Execute(transaction.Id);
+        async Task act() => await useCase.Execute(transaction.Id, softDelete: true);
 
         // Assert
         await Should.NotThrowAsync(act);
@@ -40,7 +40,7 @@ public class DeleteTransactionUseCaseTest
         var person = PersonBuilder.Build(user);
         var useCase = CreateUseCase(user: user, person: person);
 
-        var exception = await Should.ThrowAsync<NotFoundException>(useCase.Execute(transactionId: Guid.CreateVersion7()));
+        var exception = await Should.ThrowAsync<NotFoundException>(useCase.Execute(transactionId: Guid.CreateVersion7(), softDelete: true));
 
         exception.GetErrorTitle().ShouldBe(ResourceMessagesException.EXCEPTION_NOT_FOUND_TITLE);
         exception.GetErrorDetail().ShouldBe(ResourceMessagesException.TRANSACTION_NOT_FOUND);
@@ -53,7 +53,7 @@ public class DeleteTransactionUseCaseTest
         var user = UserDtoBuilder.Build();
         var useCase = CreateUseCase(user: user);
 
-        var exception = await Should.ThrowAsync<PersonNotFoundException>(useCase.Execute(transactionId: Guid.CreateVersion7()));
+        var exception = await Should.ThrowAsync<PersonNotFoundException>(useCase.Execute(transactionId: Guid.CreateVersion7(), softDelete: true));
 
         exception.GetErrorTitle().ShouldBe(ResourceMessagesException.EXCEPTION_PERSON_NOT_FOUND_TITLE);
         exception.GetErrorDetail().ShouldBe(ResourceMessagesException.EXCEPTION_PERSON_NOT_FOUND_DETAIL);
@@ -69,7 +69,7 @@ public class DeleteTransactionUseCaseTest
         var unitOfWork = UnitOfWorkBuilder.Build();
 
         var transactionWriteOnlyRepository = TransactionWriteOnlyRepositoryBuilder.Build();
-        var transactionReadOnlyRepository = new TransactionReadOnlyRepositoryBuilder();
+        var transactionUpdateOnlyRepository = new TransactionUpdateOnlyRepositoryBuilder();
 
         var personReadOnlyRepository = new PersonReadOnlyRepositoryBuilder();
         if (person is not null)
@@ -77,13 +77,13 @@ public class DeleteTransactionUseCaseTest
             personReadOnlyRepository.GetByUserId(person);
 
             if (transaction is not null)
-                transactionReadOnlyRepository.ExistActiveTransactionWithId(person, transaction.Id);
+                transactionUpdateOnlyRepository.GetById(person, transaction);
         }
 
         return new(
             currentUser,
             personReadOnlyRepository.Build(),
-            transactionReadOnlyRepository.Build(),
+            transactionUpdateOnlyRepository.Build(),
             transactionWriteOnlyRepository,
             unitOfWork
         );
