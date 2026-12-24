@@ -10,6 +10,7 @@ using Gafel.Application.UseCases.Transaction.Settle;
 using Gafel.Application.UseCases.Transaction.Shared.Commands;
 using Gafel.Application.UseCases.Transaction.Shared.Responses;
 using Gafel.Application.UseCases.Transaction.Update;
+using Gafel.Application.UseCases.Transaction.Restore;
 using Gafel.Application.UseCases.Transaction.PermanentlyDelete;
 using Gafel.Domain.Dtos.QueryParams;
 using Microsoft.AspNetCore.Authorization;
@@ -98,6 +99,16 @@ public class TransactionsController : GafelController
         return Ok(result);
     }
 
+    [HttpPatch("trash/{id}/restore")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Restore([FromRoute] Guid id, [FromServices] IRestoreTransactionUseCase useCase)
+    {
+        await useCase.Execute(id);
+
+        return NoContent();
+    }
+    
     [HttpDelete("trash/{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
