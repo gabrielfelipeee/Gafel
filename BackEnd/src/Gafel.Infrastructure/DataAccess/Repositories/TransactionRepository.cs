@@ -124,11 +124,16 @@ public class TransactionRepository(GafelDbContext context) : ITransactionReadOnl
 
     public void DeleteRange(IList<Transaction> transactions) => _context.Transactions.RemoveRange(transactions);
 
+    public async Task PurgeDeleted(Person person)
+        => await _context.Transactions
+            .Where(transaction => transaction.DeletedAt.HasValue && transaction.PersonId == person.Id)
+            .ExecuteDeleteAsync();
+
 
     // Update
     async Task<Transaction?> ITransactionUpdateOnlyRepository.GetById(Person person, Guid transactionId)
        => await _context.Transactions.FirstOrDefaultAsync(transaction => transaction.DeletedAt == null && transaction.PersonId == person.Id && transaction.Id == transactionId);
-    
+
     public async Task<Transaction?> GetByIdDeleted(Person person, Guid transactionId)
        => await _context.Transactions.FirstOrDefaultAsync(transaction => transaction.DeletedAt.HasValue && transaction.PersonId == person.Id && transaction.Id == transactionId);
 

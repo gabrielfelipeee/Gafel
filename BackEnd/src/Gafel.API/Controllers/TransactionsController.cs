@@ -15,6 +15,7 @@ using Gafel.Application.UseCases.Transaction.PermanentlyDelete;
 using Gafel.Domain.Dtos.QueryParams;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Gafel.Application.UseCases.Transaction.PermanentlyDeleteAll;
 
 namespace Gafel.API.Controllers;
 
@@ -115,6 +116,15 @@ public class TransactionsController : GafelController
     public async Task<IActionResult> PermanentlyDelete([FromRoute] Guid id, [FromServices] IPermanentlyDeleteTransactionUseCase useCase)
     {
         await useCase.Execute(id);
+
+        return NoContent();
+    }
+
+    [HttpDelete("trash")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> PermanentlyDeleteAll([FromServices] IPermanentlyDeleteAllTransactionUseCase useCase)
+    {
+        await useCase.Execute();
 
         return NoContent();
     }

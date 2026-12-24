@@ -21,6 +21,7 @@ using Gafel.Application.UseCases.Transaction.Filter;
 using Gafel.Application.UseCases.Transaction.FilterDeleted;
 using Gafel.Application.UseCases.Transaction.GetById;
 using Gafel.Application.UseCases.Transaction.PermanentlyDelete;
+using Gafel.Application.UseCases.Transaction.PermanentlyDeleteAll;
 using Gafel.Application.UseCases.Transaction.Restore;
 using Gafel.Application.UseCases.Transaction.Settle;
 using Gafel.Application.UseCases.Transaction.Update;
@@ -68,6 +69,7 @@ public static class DependencyInjectionExtension
         services.AddScoped<IBatchDeleteTransactionUseCase, BatchDeleteTransactionUseCase>();
         services.AddScoped<IFilterDeletedTransactionUseCase, FilterDeletedTransactionUseCase>();
         services.AddScoped<IPermanentlyDeleteTransactionUseCase, PermanentlyDeleteTransactionUseCase>();
+        services.AddScoped<IPermanentlyDeleteAllTransactionUseCase, PermanentlyDeleteAllTransactionUseCase>();
         services.AddScoped<IRestoreTransactionUseCase, RestoreTransactionUseCase>();
     }
 
