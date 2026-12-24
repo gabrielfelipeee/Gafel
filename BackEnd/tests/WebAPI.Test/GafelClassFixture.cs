@@ -28,7 +28,7 @@ public class GafelClassFixture(CustomWebApplicationFactory factory) : IClassFixt
         return await _httpClient.PutAsJsonAsync(method, request);
     }
 
-    protected async Task<HttpResponseMessage> DoPatch(string method, object request, string? token = null)
+    protected async Task<HttpResponseMessage> DoPatch(string method, object? request = null, string? token = null)
     {
         AuthorizeRequest(token);
 
