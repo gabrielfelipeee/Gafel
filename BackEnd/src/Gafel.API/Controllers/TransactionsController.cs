@@ -10,6 +10,7 @@ using Gafel.Application.UseCases.Transaction.Settle;
 using Gafel.Application.UseCases.Transaction.Shared.Commands;
 using Gafel.Application.UseCases.Transaction.Shared.Responses;
 using Gafel.Application.UseCases.Transaction.Update;
+using Gafel.Application.UseCases.Transaction.PermanentlyDelete;
 using Gafel.Domain.Dtos.QueryParams;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -95,6 +96,16 @@ public class TransactionsController : GafelController
         var result = await useCase.Execute(queryParams);
 
         return Ok(result);
+    }
+
+    [HttpDelete("trash/{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> PermanentlyDelete([FromRoute] Guid id, [FromServices] IPermanentlyDeleteTransactionUseCase useCase)
+    {
+        await useCase.Execute(id);
+
+        return NoContent();
     }
 
     [HttpPatch("{id}")]

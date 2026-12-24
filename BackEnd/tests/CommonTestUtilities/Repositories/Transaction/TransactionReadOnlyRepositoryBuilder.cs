@@ -22,12 +22,4 @@ public class TransactionReadOnlyRepositoryBuilder
 
         return _repository.Object;
     }
-
-
-    public void ExistActiveTransactionWithId(Gafel.Domain.Entities.Person person, Guid transactionId)
-    {
-        _repository
-            .Setup(repository => repository.ExistActiveTransactionWithId(person, transactionId))
-            .ReturnsAsync(true);
-    }
 }
