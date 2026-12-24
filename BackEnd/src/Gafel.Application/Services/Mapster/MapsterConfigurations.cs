@@ -21,10 +21,6 @@ public static class MapsterConfigurations
             .Ignore(dest => dest.Email);
 
         TypeAdapterConfig.GlobalSettings.NewConfig<Transaction, DeletedTransactionResponse>()
-            .Map(dest => dest.Id, src => src.Id)
-            .Map(dest => dest.Amount, src => src.Amount)
-            .Map(dest => dest.DeletedAt, src => src.DeletedAt)
-            .Map(dest => dest.CategoryName, src => src.Category.Name)
-            .Map(dest => dest.BankAccountName, src => src.BankAccount.Name);
+            .Map(dest => dest.PurgeEligibleAt, src => src.DeletedAt!.Value.AddDays(30));
     }
 }

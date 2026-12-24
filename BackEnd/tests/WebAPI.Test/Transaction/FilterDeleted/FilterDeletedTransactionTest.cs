@@ -45,8 +45,8 @@ public class FilterDeletedTransactionTest : GafelClassFixture
         items.GetArrayLength().ShouldBe(total);
 
         item.GetProperty("id").GetGuid().ShouldBe(_transaction.Id);
-        item.GetProperty("categoryName").GetString().ShouldBe(_transaction.Category.Name);
-        item.GetProperty("bankAccountName").GetString().ShouldBe(_transaction.BankAccount.Name);
+        item.GetProperty("category").GetProperty("id").GetGuid().ShouldBe(_transaction.Category.Id);
+        item.GetProperty("bankAccount").GetProperty("id").GetGuid().ShouldBe(_transaction.BankAccount.Id);
     }
 
     [Fact]
