@@ -1,0 +1,69 @@
+<fieldset class="fieldset w-full min-w-0">
+  <legend class="text-sm">{{ label() }}</legend>
+
+  <div class="relative w-full min-w-0">
+    <button
+      type="button"
+      class="input box-border flex h-12 w-full! min-w-0! max-w-full flex-[0_0_100%] items-center gap-3 overflow-hidden whitespace-nowrap pl-4 pr-14 text-left outline-none transition-[border-color] duration-300 ease-[ease] focus:border-2 focus:border-primary focus:outline-none focus-visible:border-2 focus-visible:border-primary"
+      [ngClass]="{ 'input-error border-error!': isInvalid }"
+      [disabled]="isDisabled()"
+      [attr.popovertarget]="popoverId"
+      [style.anchor-name]="anchorName"
+    >
+      <ng-icon
+        [name]="icon()"
+        size="18"
+        [ngClass]="errorMessage ? 'text-error!' : 'text-primary!'"
+      />
+
+      <span
+        class="block w-0 min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap"
+        [ngClass]="{ 'opacity-50': !value() }"
+      >
+        {{ displayValue() || placeholder() }}
+      </span>
+    </button>
+
+    @if (value() && !isDisabled()) {
+    <app-icon-button
+      class="absolute top-[50%] -right-4 transform translate-[-50%]"
+      variant="error"
+      icon="heroXMark"
+      (clicked)="handleClear()"
+    />
+    }
+  </div>
+
+  <div
+    #popover
+    popover
+    class="dropdown bg-base-100 rounded-box shadow-lg"
+    [id]="popoverId"
+    [style.position-anchor]="anchorName"
+    (toggle)="handleToggle($event)"
+  >
+    <calendar-date
+      class="cally"
+      locale="pt-BR"
+      first-day-of-week="7"
+      [value]="value()"
+      [min]="min()"
+      [max]="max()"
+      (change)="handleChange($event)"
+    >
+      <span slot="previous" aria-label="Mês anterior">
+        <ng-icon name="heroChevronLeft" size="18" />
+      </span>
+
+      <span slot="next" aria-label="Próximo mês">
+        <ng-icon name="heroChevronRight" size="18" />
+      </span>
+
+      <calendar-month />
+    </calendar-date>
+  </div>
+
+  <span class="block h-5 text-error text-sm" [class.animate-fade-in-up]="errorMessage">
+    @if (errorMessage) { {{ errorMessage }} }
+  </span>
+</fieldset>

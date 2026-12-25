@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, effect, inject, input, signal } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { ControlValueAccessor, FormsModule, NgControl } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -30,10 +30,12 @@ export class CustomInputComponent implements ControlValueAccessor {
 
   readonly value = signal('');
   readonly isDisabled = signal(false);
-  readonly currentType = signal<InputType>(this.type());
+  readonly currentType = signal<InputType>('text');
 
   constructor() {
     if (this.ngControl) this.ngControl.valueAccessor = this;
+
+    effect(() => this.currentType.set(this.type()));
   }
 
   // #region ControlValueAccessor

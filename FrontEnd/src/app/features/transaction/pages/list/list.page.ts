@@ -74,6 +74,7 @@ import { TRANSACTION_RULES } from '@features/transaction/rules/transaction.rules
 import { formatCurrency } from '@shared/utils/currency-format.utils';
 import { compareNumberFieldsValidator } from '@shared/validators/compare-number-fields.validator';
 import { TransactionFilterSort } from '@features/transaction/enums/transaction-filter-sort.enum';
+import { TransactionTrashDrawerComponent } from './components/transaction-trash-drawer/transaction-trash-drawer.component';
 
 @Component({
   selector: 'app-list-transaction',
@@ -95,6 +96,7 @@ import { TransactionFilterSort } from '@features/transaction/enums/transaction-f
     NgTemplateOutlet,
     CustomSelectComponent,
     CustomInputComponent,
+    TransactionTrashDrawerComponent,
   ],
   providers: [
     provideIcons({

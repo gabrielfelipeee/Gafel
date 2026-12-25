@@ -1,0 +1,11 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+
+  /* Domingo e Sábado */
+  calendar-month::part(day-7),
+  calendar-month::part(day-6) {
+    color: #ef4444;
+  }
+}

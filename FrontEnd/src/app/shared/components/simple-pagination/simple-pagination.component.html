@@ -1,0 +1,23 @@
+<div class="flex items-center justify-between" aria-label="Paginação">
+  <span class="text-xs"> {{ firstItemIndex() }}–{{ lastItemIndex() }} de {{ total() }} </span>
+
+  <div class="flex items-center gap-3">
+    <app-icon-button
+      icon="heroChevronLeft"
+      ariaLabel="Página anterior"
+      [iconSize]="16"
+      [disabled]="currentPage() <= 1 || isLoading()"
+      (clicked)="previousPage()"
+    />
+
+    <span class="text-xs"> {{ currentPage() }} / {{ totalPages() }} </span>
+
+    <app-icon-button
+      icon="heroChevronRight"
+      ariaLabel="Próxima página"
+      [iconSize]="16"
+      [disabled]="currentPage() >= totalPages() || isLoading()"
+      (clicked)="nextPage()"
+    />
+  </div>
+</div>

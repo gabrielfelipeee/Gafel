@@ -1,0 +1,164 @@
+<app-drawer
+  icon="heroTrash"
+  title="Lixeira"
+  subtitle="Restaure ou exclua definitivamente seus lançamentos"
+  [maxWidth]="500"
+  (opened)="loadTrash()"
+  #trashDrawer
+>
+  <div class="flex flex-col gap-4">
+    <!-- Filtros -->
+    <form [formGroup]="filterForm">
+      <app-custom-input
+        icon="heroMagnifyingGlass"
+        placeholder="Pesquisar na lixeira..."
+        label="Pesquisar"
+        formControlName="search"
+      />
+
+      <app-custom-radio-group
+        [options]="categoryTypeOptions"
+        [value]="filterForm.controls.type.value"
+        (valueChange)="filterForm.controls.type.setValue($event)"
+      />
+
+      <div class="grid grid-cols-2 gap-2 mt-4">
+        <app-custom-input-date
+          label="Data inicial"
+          formControlName="startDate"
+          [errorMessages]="filterFormErrorMessages.startDate"
+        />
+        <app-custom-input-date
+          label="Data final"
+          formControlName="endDate"
+          [errorMessages]="filterFormErrorMessages.endDate"
+        />
+      </div>
+    </form>
+
+    <!-- Listagem -->
+    @if (isLoading() && transactions().items.length === 0) {
+    <div class="flex flex-col gap-3" aria-label="Carregando lixeira">
+      @for (item of [1, 2, 3]; track item) {
+      <div class="skeleton h-32 w-full"></div>
+      }
+    </div>
+    } @else if (transactions().items.length === 0) {
+    <div class="text-center">
+      <span class="icon-container bg-base-200! mx-auto mb-4">
+        <ng-icon [name]="hasActiveFilters() ? 'heroMagnifyingGlass' : 'heroTrash'" size="32" />
+      </span>
+
+      <h4 class="font-semibold mb-1">
+        {{ hasActiveFilters() ? 'Nenhum lançamento encontrado' : 'Sua lixeira está vazia' }}
+      </h4>
+      <p class="text-sm">
+        {{ hasActiveFilters() ? 'Tente ajustar a pesquisa ou os filtros.' : 'Os lançamentos excluídos aparecerão aqui.' }}
+      </p>
+    </div>
+    } @else {
+    <ul
+      class="flex list-none flex-col gap-3"
+      [ngClass]="{'opacity-50 pointer-events-none':isLoading() }"
+    >
+      @for (transaction of transactions().items; track transaction.id) { @let category =
+      transaction.category;
+
+      <li class="app-card">
+        <div
+          class="absolute inset-x-0 top-0 h-0.5 bg-linear-to-r from-transparent to-transparent"
+          [ngClass]="category.type === CategoryType.Income ? 'via-success' : 'via-error'"
+        ></div>
+
+        <div class="flex items-center gap-3 p-4">
+          <app-emoji [name]="category.icon" class="icon-container bg-base-300/40" />
+
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-semibold">{{ category.name }}</p>
+            <p class="flex items-center gap-1 text-xs">
+              <ng-icon
+                [name]="BankAccountTypeInfo[transaction.bankAccount.type].icon!"
+                size="14"
+                class="shrink-0"
+              />
+
+              <span class="truncate">{{ transaction.bankAccount.name }}</span>
+            </p>
+          </div>
+
+          <div class="shrink-0 text-right">
+            <p
+              class="text-base font-bold"
+              [class.text-success]="category.type === CategoryType.Income"
+              [class.text-error]="category.type === CategoryType.Expense"
+            >
+              {{ category.type === CategoryType.Expense ? '-' : '' }}{{ transaction.amount |
+              currency: 'BRL' }}
+            </p>
+
+            <p class="flex items-center justify-end gap-1 text-xs">
+              <ng-icon name="heroTrash" size="12" />
+              {{ transaction.deletedAt | date: 'dd/MM/yyyy HH:mm' }}
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between border-t border-base-300 px-4 py-3">
+          <div class="min-w-0">
+            <p class="text-sm">Exclusão definitiva</p>
+            <p class="flex items-center gap-1 text-xs tabular-nums text-base-content/60">
+              <ng-icon name="heroCalendar" size="12" />
+              {{ transaction.purgeEligibleAt | date: 'dd/MM/yyyy' }}
+            </p>
+          </div>
+
+          <div class="flex shrink-0 items-center gap-2">
+            <button
+              class="badge badge-soft py-3.5 px-3 cursor-pointer rounded-full border border-transparent text-xs font-semibold badge-success hover:border-success/50"
+              (click)="restoreTransaction(transaction)"
+            >
+              <ng-icon name="heroArrowPath" size="16" />
+              <span class="truncate"> Restaurar </span>
+            </button>
+
+            <app-icon-button
+              icon="heroTrash"
+              ariaLabel="Excluir lançamento definitivamente"
+              variant="error"
+              [iconSize]="18"
+              (clicked)="permanentlyDelete(transaction)"
+            />
+          </div>
+        </div>
+      </li>
+      }
+    </ul>
+    }
+
+    <!-- Paginação -->
+    @if (transactions().total > 0) {
+    <app-simple-pagination
+      [total]="transactions().total"
+      [offset]="offset()"
+      [limit]="LIMIT"
+      [isLoading]="isLoading()"
+      (pageChanged)="onPageChanged($event)"
+    />
+    }
+  </div>
+
+  <!-- Rodapé -->
+  <div drawer-footer class="flex flex-col gap-2">
+    @if (transactions().items.length > 0) {
+    <p class="flex items-center justify-center gap-1.5 text-xs text-base-content/60">
+      <ng-icon name="heroExclamationTriangle" size="14" class="text-warning" />
+      A exclusão definitiva não pode ser desfeita.
+    </p>
+    <app-button icon="heroTrash" variant="error" (clicked)="emptyTrash()">
+      Esvaziar lixeira
+    </app-button>
+    } @else {
+    <app-button icon="heroCheck" (clicked)="trashDrawer.onClose()">Fechar</app-button>
+    }
+  </div>
+</app-drawer>

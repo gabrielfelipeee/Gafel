@@ -12,7 +12,9 @@ export type FormValidationErrorKey =
   | 'requiresNumber'
   | 'requiresSpecialChar'
   | 'passwordMismatch'
-  | 'numberComparison';
+  | 'numberComparison'
+  | 'dateRangeTooLong'
+  | 'startDateAfterEndDate';
 
 export type FormFieldErrorMessages = Partial<Record<FormValidationErrorKey, string>>;
 

@@ -6,6 +6,8 @@ import { PagedResponse } from '@shared/interfaces/paged-response.interface';
 import { Transaction } from '../interfaces/transaction.interface';
 import { TransactionFilters } from '../interfaces/transaction-filters.interface';
 import { BatchDeleteResponse } from '@shared/interfaces/batch-delete-response.interface';
+import { DeletedTransactionFilters } from '../interfaces/deleted-transaction-filters.interface';
+import { DeletedTransaction } from '../interfaces/deleted-transaction.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -56,6 +58,32 @@ export class TransactionApi {
       ids,
       softDelete,
     });
+  }
+
+  getAllDeleted(filters: DeletedTransactionFilters): Observable<PagedResponse<DeletedTransaction>> {
+    let params = new HttpParams().set('offset', filters.offset).set('limit', filters.limit);
+
+    if (filters.search) params = params.set('search', filters.search);
+
+    if (filters.startDate) params = params.set('startDate', filters.startDate);
+    if (filters.endDate) params = params.set('endDate', filters.endDate);
+
+    if (filters.type !== undefined && filters.type !== null)
+      params = params.set('type', filters.type);
+
+    return this.http.get<PagedResponse<DeletedTransaction>>(`${this.baseUrl}/trash`, { params });
+  }
+
+  restore(id: string): Observable<void> {
+    return this.http.patch<void>(`${this.baseUrl}/trash/${id}/restore`, {});
+  }
+
+  permanentlyDelete(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/trash/${id}`);
+  }
+
+  emptyTrash(): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/trash`);
   }
 
   settle(id: string, isSettled: boolean): Observable<void> {
