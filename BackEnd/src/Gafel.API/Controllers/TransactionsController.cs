@@ -93,7 +93,7 @@ public class TransactionsController : GafelController
     [HttpGet("trash")]
     [ProducesResponseType(typeof(PaginationResponse<DeletedTransactionResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> FilterDeleted([FromQuery] FilterDeletedTransactionQueryParams queryParams, [FromServices] IFilterDeletedTransactionUseCase useCase)
+    public async Task<IActionResult> FilterDeleted([FromQuery] Application.UseCases.Transaction.FilterDeleted.FilterDeletedTransactionQueryParams queryParams, [FromServices] IFilterDeletedTransactionUseCase useCase)
     {
         var result = await useCase.Execute(queryParams);
 

@@ -1,5 +1,4 @@
 ﻿using Gafel.Application.UseCases.Shared.Responses;
-using Gafel.Domain.Dtos.QueryParams;
 
 namespace Gafel.Application.UseCases.Transaction.FilterDeleted;
 

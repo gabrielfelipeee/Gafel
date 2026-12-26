@@ -85,7 +85,9 @@ public class TransactionRepository(GafelDbContext context) : ITransactionReadOnl
             .AsNoTracking()
             .Where(transaction => transaction.DeletedAt.HasValue && transaction.PersonId == person.Id)
             .Include(x => x.BankAccount)
-            .Include(x => x.Category);
+            .Include(x => x.Category)
+            .OrderByDescending(transaction => transaction.DeletedAt)
+            .ThenByDescending(transaction => transaction.Id);
 
         if (!string.IsNullOrWhiteSpace(filters.Search))
             query = query.Where(transaction =>
@@ -98,16 +100,10 @@ public class TransactionRepository(GafelDbContext context) : ITransactionReadOnl
             query = query.Where(transaction => transaction.Category.Type == filters.Type.Value);
 
         if (filters.StartDate.HasValue)
-        {
-            var startDate = new DateTimeOffset(filters.StartDate.Value.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
-            query = query.Where(transaction => transaction.DeletedAt >= startDate);
-        }
+            query = query.Where(transaction => transaction.DeletedAt >= filters.StartDate.Value);
 
         if (filters.EndDate.HasValue)
-        {
-            var endDate = new DateTimeOffset(filters.EndDate.Value.AddDays(1).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
-            query = query.Where(transaction => transaction.DeletedAt < endDate);
-        }
+            query = query.Where(transaction => transaction.DeletedAt < filters.EndDate.Value);
 
         int total = await query.CountAsync();
 

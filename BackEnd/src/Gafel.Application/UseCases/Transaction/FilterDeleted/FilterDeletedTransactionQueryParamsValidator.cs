@@ -1,6 +1,5 @@
 ﻿using FluentValidation;
 using Gafel.Application.UseCases.Shared.Validators;
-using Gafel.Domain.Dtos.QueryParams;
 using Gafel.Domain.Resources;
 
 namespace Gafel.Application.UseCases.Transaction.FilterDeleted;

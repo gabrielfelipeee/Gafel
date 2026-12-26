@@ -1,5 +1,5 @@
-﻿using Gafel.Domain.Dtos.QueryParams;
-using Gafel.Domain.Enums;
+﻿using Gafel.Domain.Enums;
+using Gafel.Application.UseCases.Transaction.FilterDeleted;
 
 namespace CommonTestUtilities.Dtos.QueryParams;
 

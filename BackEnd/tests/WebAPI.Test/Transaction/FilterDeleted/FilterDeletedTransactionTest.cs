@@ -1,6 +1,6 @@
 ﻿using CommonTestUtilities.Tokens;
+using Gafel.Application.UseCases.Transaction.FilterDeleted;
 using Gafel.Domain.Dtos;
-using Gafel.Domain.Dtos.QueryParams;
 using Shouldly;
 using System.Net;
 using System.Text.Json;

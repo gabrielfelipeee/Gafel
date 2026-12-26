@@ -12,8 +12,6 @@ namespace Gafel.Application.UseCases.Transaction.Filter;
 
 public class FilterTransactionUseCase : IFilterTransactionUseCase
 {
-    private static readonly TimeZoneInfo BrazilTimeZone = TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo");
-
     private readonly ICurrentUser _currentUser;
     private readonly IPersonReadOnlyRepository _personReadOnlyRepository;
     private readonly ITransactionReadOnlyRepository _transactionReadOnlyRepository;
@@ -59,10 +57,10 @@ public class FilterTransactionUseCase : IFilterTransactionUseCase
         if (query.StartDate.HasValue && query.EndDate.HasValue)
             return (query.StartDate.Value, query.EndDate.Value);
 
-        var localNow = TimeZoneInfo.ConvertTime(_timeProvider.GetUtcNow(), BrazilTimeZone);
-        var today = DateOnly.FromDateTime(localNow.DateTime);
+        var brazilDateTime = TimeZoneInfo.ConvertTime(_timeProvider.GetUtcNow(), BrazilTimeZone.BrazilStandardTime);
+        var brazilToday = DateOnly.FromDateTime(brazilDateTime.DateTime);
 
-        var startDate = query.StartDate ?? new DateOnly(today.Year, today.Month, 1);
+        var startDate = query.StartDate ?? new DateOnly(brazilToday.Year, brazilToday.Month, 1);
         var endDate = query.EndDate ?? new DateOnly(startDate.Year, startDate.Month, DateTime.DaysInMonth(startDate.Year, startDate.Month));
 
         return (startDate, endDate);

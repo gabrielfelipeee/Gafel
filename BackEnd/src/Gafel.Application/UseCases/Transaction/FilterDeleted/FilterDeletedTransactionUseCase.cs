@@ -1,7 +1,6 @@
 ﻿using Gafel.Application.Exceptions;
 using Gafel.Application.Extensions;
 using Gafel.Application.UseCases.Shared.Responses;
-using Gafel.Domain.Dtos.QueryParams;
 using Gafel.Domain.Repositories.Person;
 using Gafel.Domain.Repositories.Transaction;
 using Gafel.Domain.Services.CurrentUser;
@@ -33,7 +32,20 @@ public class FilterDeletedTransactionUseCase : IFilterDeletedTransactionUseCase
         var currentUser = _currentUser.CurrentUser();
         var person = await _personReadOnlyRepository.GetByUserId(currentUser.Id) ?? throw new PersonNotFoundException();
 
-        var (transactions, total) = await _transactionReadOnlyRepository.FilterDeleted(person: person, filters: query);
+        DateTimeOffset? startDate = query.StartDate.HasValue ? BrazilTimeZone.ConvertToUtc(query.StartDate.Value) : null;
+        DateTimeOffset? endDate = query.EndDate.HasValue ? BrazilTimeZone.ConvertToUtc(query.EndDate.Value.AddDays(1)) : null;
+
+        var filters = new Domain.Dtos.QueryParams.FilterDeletedTransactionQueryParams()
+        {
+            Offset = query.Offset,
+            Limit = query.Limit,
+            Search = query.Search,
+            Type = query.Type,
+            StartDate = startDate,
+            EndDate = endDate
+        };
+
+        var (transactions, total) = await _transactionReadOnlyRepository.FilterDeleted(person: person, filters: filters);
 
         return new()
         {
