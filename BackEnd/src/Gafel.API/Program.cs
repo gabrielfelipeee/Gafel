@@ -1,8 +1,10 @@
+using Gafel.API.BackgroundServices;
 using Gafel.API.Converters;
 using Gafel.API.Extensions;
 using Gafel.API.Handlers;
 using Gafel.Application;
 using Gafel.Infrastructure;
+using Gafel.Infrastructure.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -48,13 +50,17 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowSpecificOrigin",
         policy =>
         {
-            policy.WithOrigins("http://localhost:4200") 
+            policy.WithOrigins("http://localhost:4200")
                   .AllowAnyHeader()
                   .AllowAnyMethod();
         });
 });
 
-
+if (!builder.Configuration.IsUnitTestEnvironment())
+{
+    // Background Services
+    builder.Services.AddHostedService<TransactionCleanupService>();
+}
 
 
 var app = builder.Build();

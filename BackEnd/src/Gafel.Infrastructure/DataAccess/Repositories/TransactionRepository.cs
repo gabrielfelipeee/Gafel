@@ -1,8 +1,8 @@
 ﻿using Gafel.Domain.Dtos.QueryParams;
 using Gafel.Domain.Entities;
+using Gafel.Domain.Enums;
 using Gafel.Domain.Repositories.Transaction;
 using Microsoft.EntityFrameworkCore;
-using Gafel.Domain.Enums;
 
 namespace Gafel.Infrastructure.DataAccess.Repositories;
 
@@ -125,6 +125,10 @@ public class TransactionRepository(GafelDbContext context) : ITransactionReadOnl
             .Where(transaction => transaction.DeletedAt.HasValue && transaction.PersonId == person.Id)
             .ExecuteDeleteAsync();
 
+    public async Task<int> PurgeDeletedOlderThan(DateTimeOffset cutoffDate, CancellationToken cancellationToken) 
+        => await _context.Transactions
+            .Where(transaction => transaction.DeletedAt.HasValue && transaction.DeletedAt <= cutoffDate)
+            .ExecuteDeleteAsync(cancellationToken);
 
     // Update
     async Task<Transaction?> ITransactionUpdateOnlyRepository.GetById(Person person, Guid transactionId)
