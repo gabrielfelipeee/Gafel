@@ -25,6 +25,7 @@
     "@ng-icons/font-awesome": "^33.3.0",
     "@ng-icons/heroicons": "^33.2.2",
     "@tailwindcss/postcss": "^4.2.4",
+    "cally": "^0.10.1",
     "jwt-decode": "^4.0.0",
     "ngx-sonner": "^3.1.0",
     "postcss": "^8.5.14",
