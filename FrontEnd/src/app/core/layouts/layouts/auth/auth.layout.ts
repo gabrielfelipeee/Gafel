@@ -13,8 +13,8 @@ import { ThemeService } from '@core/layouts/services/theme.service';
 
 @Component({
   selector: 'app-auth-layout',
+  host: { class: 'grid grid-cols-1 lg:grid-cols-2 w-[95%] max-w-360 min-h-screen mx-auto' },
   templateUrl: './auth.layout.html',
-  styleUrl: './auth.layout.scss',
   imports: [LogoComponent],
 })
 export class AuthLayout implements OnInit, OnDestroy {
