@@ -3,7 +3,7 @@ using Gafel.Domain.Enums;
 
 namespace Gafel.Application.UseCases.Transaction.FilterDeleted;
 
-public record FilterDeletedTransactionQueryParams : PaginationQueryParams
+public record FilterDeletedTransactionQueryParams : PaginationQueryParams, IFilterTransactionQueryParams
 {
     public string? Search { get; set; }
 

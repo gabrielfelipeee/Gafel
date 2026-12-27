@@ -79,7 +79,7 @@ public class TransactionRepository(GafelDbContext context) : ITransactionReadOnl
         return (await query.ToListAsync(), total);
     }
 
-    public async Task<(IList<Transaction> transactions, int total)> FilterDeleted(Person person, FilterDeletedTransactionQueryParams filters)
+    public async Task<(IList<Transaction> transactions, int total)> FilterDeleted(Person person, FilterDeletedTransactionDto filters)
     {
         IQueryable<Transaction> query = _context.Transactions
             .AsNoTracking()

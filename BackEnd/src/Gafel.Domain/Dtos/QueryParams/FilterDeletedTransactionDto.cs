@@ -2,7 +2,7 @@
 
 namespace Gafel.Domain.Dtos.QueryParams;
 
-public record FilterDeletedTransactionQueryParams : PaginationQueryParams
+public record FilterDeletedTransactionDto : PaginationQueryParams
 {
     public string? Search { get; set; }
 

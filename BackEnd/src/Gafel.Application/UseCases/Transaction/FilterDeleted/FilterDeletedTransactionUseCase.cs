@@ -4,6 +4,7 @@ using Gafel.Application.UseCases.Shared.Responses;
 using Gafel.Domain.Repositories.Person;
 using Gafel.Domain.Repositories.Transaction;
 using Gafel.Domain.Services.CurrentUser;
+using Gafel.Domain.Dtos.QueryParams;
 using Mapster;
 
 namespace Gafel.Application.UseCases.Transaction.FilterDeleted;
@@ -35,7 +36,7 @@ public class FilterDeletedTransactionUseCase : IFilterDeletedTransactionUseCase
         DateTimeOffset? startDate = query.StartDate.HasValue ? BrazilTimeZone.ConvertToUtc(query.StartDate.Value) : null;
         DateTimeOffset? endDate = query.EndDate.HasValue ? BrazilTimeZone.ConvertToUtc(query.EndDate.Value.AddDays(1)) : null;
 
-        var filters = new Domain.Dtos.QueryParams.FilterDeletedTransactionQueryParams()
+        var filters = new FilterDeletedTransactionDto()
         {
             Offset = query.Offset,
             Limit = query.Limit,
