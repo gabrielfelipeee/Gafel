@@ -64,9 +64,10 @@ public static class DatabaseMigration
 
         if (!exists)
         {
-            // CREATE DATABASE não aceita parâmetro, então o nome vai entre aspas e escapado
-            var quotedName = databaseName.Replace("\"", "\"\"");
-            connection.Execute($"CREATE DATABASE \"{quotedName}\"");
+            // CREATE DATABASE não aceita parâmetro: o servidor escapa o identificador com %I
+            var createCommand = connection.ExecuteScalar<string>("SELECT format('CREATE DATABASE %I', @databaseName::text)", new { databaseName });
+
+            connection.Execute(createCommand!);
         }
     }
 
