@@ -38,8 +38,8 @@ public static class DependencyInjectionExtension
         if (configuration.IsUnitTestEnvironment())
             return;
 
-        AddDbContextSqlSqerver(services, configuration);
-        AddFluentMigratorSqlServer(services, configuration);
+        // AddSqlServer();
+        AddPostgres(services, configuration);
     }
 
     private static void AddTokens(IServiceCollection services, IConfiguration configuration)
@@ -100,19 +100,15 @@ public static class DependencyInjectionExtension
         services.AddScoped<ITransactionUpdateOnlyRepository, TransactionRepository>();
     }
 
-
-    private static void AddDbContextSqlSqerver(IServiceCollection services, IConfiguration configuration)
-    {
-        var connectionString = configuration.ConnectionString();
-        services.AddDbContext<GafelDbContext>(options => options.UseSqlServer(connectionString).UseSnakeCaseNamingConvention());
-    }
-
     // Método responsável por configurar o FluentMigrator para utilizar SqlServer
-    private static void AddFluentMigratorSqlServer(IServiceCollection services, IConfiguration configuration)
+    private static void AddSqlServer(IServiceCollection services, IConfiguration configuration)
     {
         var connectionString = configuration.ConnectionString();
 
-        // Registra os serviços principais do FluentMigrator no container de injeção de dependência
+        // Configura o Entity Framework Core
+        services.AddDbContext<GafelDbContext>(options => options.UseSqlServer(connectionString).UseSnakeCaseNamingConvention());
+
+        // Configura o FluentMigrator
         services.AddFluentMigratorCore().ConfigureRunner(options =>
         {
             options.AddSqlServer()
@@ -122,6 +118,23 @@ public static class DependencyInjectionExtension
             // Aqui ele carrega dinamicamente o assembly chamado "Gafel.Infrastructure"
             // e escaneia todas as classes que implementam migrations
             .ScanIn(Assembly.Load("Gafel.Infrastructure")).For.All();
+        });
+    }
+
+    // Método responsável por configurar o FluentMigrator para utilizar Postgres
+    private static void AddPostgres(IServiceCollection services, IConfiguration configuration)
+    {
+        var connectionString = configuration.ConnectionString();
+
+        // Configura o Entity Framework Core
+        services.AddDbContext<GafelDbContext>(options => options.UseNpgsql(connectionString).UseSnakeCaseNamingConvention());
+
+        // Configura o FluentMigrator
+        services.AddFluentMigratorCore().ConfigureRunner(options =>
+        {
+            options.AddPostgres()
+                .WithGlobalConnectionString(connectionString)
+                .ScanIn(Assembly.Load("Gafel.Infrastructure")).For.All();
         });
     }
 }

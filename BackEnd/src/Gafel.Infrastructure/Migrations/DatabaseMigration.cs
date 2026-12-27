@@ -2,13 +2,16 @@
 using FluentMigrator.Runner;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 
 namespace Gafel.Infrastructure.Migrations;
+
 public static class DatabaseMigration
 {
     public static void Migrate(IServiceProvider serviceProvider, string connectionString)
     {
-        EnsureDatabaseCreatedSqlServer(connectionString);
+        // EnsureDatabaseCreatedSqlServer(connectionString);
+        EnsureDatabaseCreatedPostgres(connectionString);
         MigrationDatabase(serviceProvider);
     }
 
@@ -40,6 +43,31 @@ public static class DatabaseMigration
         var records = dbConnection.Query("SELECT * FROM sys.databases WHERE name = @dbName", parameters);
         if (!records.Any())
             dbConnection.Execute($"CREATE DATABASE [{databaseName}]"); // Cria o banco de dados com o nome especificado na string de conexão.
+    }
+
+
+    // PostgreSQL
+    private static void EnsureDatabaseCreatedPostgres(string connectionString)
+    {
+        var builder = new NpgsqlConnectionStringBuilder(connectionString);
+        var databaseName = builder.Database;
+
+        if (string.IsNullOrWhiteSpace(databaseName))
+            throw new InvalidOperationException("A connection string não informa o nome do banco (Database).");
+
+        // Conecta no banco de manutenção, que já existe no servidor
+        builder.Database = "postgres";
+
+        using var connection = new NpgsqlConnection(builder.ConnectionString);
+
+        var exists = connection.ExecuteScalar<bool>("SELECT EXISTS (SELECT 1 FROM pg_database WHERE datname = @databaseName)", new { databaseName });
+
+        if (!exists)
+        {
+            // CREATE DATABASE não aceita parâmetro, então o nome vai entre aspas e escapado
+            var quotedName = databaseName.Replace("\"", "\"\"");
+            connection.Execute($"CREATE DATABASE \"{quotedName}\"");
+        }
     }
 
     private static void MigrationDatabase(IServiceProvider serviceProvider)
